@@ -1,5 +1,5 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { createFileRoute, useNavigate, Link, redirect } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -10,27 +10,17 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 
-import { getRideById } from "@/data/rides";
-import { findGov } from "@/data/governorates";
+import { findLocation } from "@/data/ismailia";
 import { SeatGrid } from "@/components/SeatGrid";
 import { EgyptMap } from "@/components/EgyptMap";
 import { formatEGP, formatDateShort, formatDuration } from "@/lib/format";
-import { appendBooking } from "@/lib/bookings.functions";
+import { getRide, type RideRow } from "@/lib/rides.functions";
+import { createBooking } from "@/lib/bookings.functions";
+import { supabase } from "@/integrations/supabase/client";
 
-interface SearchParams {
-  d?: string;
-  p?: number;
-}
+interface SearchParams { d?: string; p?: number }
 
 export const Route = createFileRoute("/booking/$rideId")({
   validateSearch: (s: Record<string, unknown>): SearchParams => ({
@@ -43,39 +33,42 @@ export const Route = createFileRoute("/booking/$rideId")({
 const Schema = z.object({
   name: z.string().trim().min(2, "الاسم مطلوب").max(100),
   phone: z.string().regex(/^01[0125]\d{8}$/, "رقم موبايل مصري غير صحيح"),
-  email: z.string().email("بريد إلكتروني غير صحيح").max(255),
 });
-
 type FormValues = z.infer<typeof Schema>;
 
 function BookingPage() {
   const { rideId } = Route.useParams();
   const search = Route.useSearch();
   const navigate = useNavigate();
-  const ride = useMemo(() => getRideById(rideId), [rideId]);
+  const fetchRide = useServerFn(getRide);
+  const submitBooking = useServerFn(createBooking);
+
+  const [ride, setRide] = useState<RideRow | null>(null);
   const [selectedSeats, setSelectedSeats] = useState<number[]>([]);
   const [submitting, setSubmitting] = useState(false);
-  const append = useServerFn(appendBooking);
+  const [authedUser, setAuthedUser] = useState<{ email: string } | null>(null);
 
-  const form = useForm<FormValues>({
-    resolver: zodResolver(Schema),
-    defaultValues: { name: "", phone: "", email: "" },
-  });
+  useEffect(() => {
+    fetchRide({ data: { id: rideId } }).then((r) => setRide(r.ride));
+    supabase.auth.getSession().then(({ data }) => {
+      const u = data.session?.user;
+      if (u) setAuthedUser({ email: u.email ?? "" });
+    });
+  }, [rideId, fetchRide]);
+
+  const form = useForm<FormValues>({ resolver: zodResolver(Schema), defaultValues: { name: "", phone: "" } });
+
+  const passengersNeeded = search.p ?? 1;
+  const dateStr = search.d || new Date().toISOString().slice(0, 10);
+  const total = useMemo(() => (ride ? selectedSeats.length * Number(ride.price) : 0), [ride, selectedSeats]);
 
   if (!ride) {
     return (
       <div className="container mx-auto px-4 py-16 text-center">
-        <p className="text-lg text-muted-foreground">الرحلة غير موجودة.</p>
-        <Link to="/" className="text-primary underline mt-4 inline-block">
-          العودة للرئيسية
-        </Link>
+        <p className="text-lg text-muted-foreground">جاري تحميل بيانات الرحلة...</p>
       </div>
     );
   }
-
-  const total = selectedSeats.length * ride.price;
-  const passengersNeeded = search.p ?? 1;
-  const dateStr = search.d || new Date().toISOString().slice(0, 10);
 
   const toggleSeat = (n: number) => {
     setSelectedSeats((cur) => {
@@ -89,8 +82,9 @@ function BookingPage() {
   };
 
   const onSubmit = async (values: FormValues) => {
-    if (selectedSeats.length === 0) {
-      toast.error("اختر مقعد واحد على الأقل");
+    if (!authedUser) {
+      toast.error("لازم تسجل دخول الأول");
+      navigate({ to: "/login", search: { redirect: window.location.pathname + window.location.search } });
       return;
     }
     if (selectedSeats.length !== passengersNeeded) {
@@ -98,39 +92,18 @@ function BookingPage() {
       return;
     }
     setSubmitting(true);
-    const bookingId = "BK" + Date.now().toString().slice(-8) + Math.floor(Math.random() * 100);
     try {
-      await append({
+      const res = await submitBooking({
         data: {
-          bookingId,
-          name: values.name,
-          phone: values.phone,
-          email: values.email,
-          from: ride.from,
-          to: ride.to,
+          rideId: ride.id,
           date: dateStr,
-          seats: selectedSeats.sort((a, b) => a - b).join(","),
-          total,
-          company: ride.company,
+          passengerName: values.name,
+          passengerPhone: values.phone,
+          seats: selectedSeats,
         },
       });
-      // Store ticket data for the ticket page (sessionStorage)
-      const ticket = {
-        bookingId,
-        ...values,
-        from: ride.from,
-        to: ride.to,
-        date: dateStr,
-        seats: selectedSeats.sort((a, b) => a - b),
-        total,
-        company: ride.company,
-        departure: ride.departure,
-        arrival: ride.arrival,
-        durationMin: ride.durationMin,
-      };
-      sessionStorage.setItem(`ticket_${bookingId}`, JSON.stringify(ticket));
       toast.success("تم تأكيد الحجز بنجاح!");
-      navigate({ to: "/ticket/$bookingId", params: { bookingId } });
+      navigate({ to: "/ticket/$bookingId", params: { bookingId: res.booking.id } });
     } catch (e) {
       console.error(e);
       toast.error(e instanceof Error ? e.message : "فشل حفظ الحجز");
@@ -145,13 +118,21 @@ function BookingPage() {
         <ArrowRight className="h-4 w-4" /> العودة للبحث
       </Link>
 
+      {!authedUser && (
+        <Card className="p-4 mb-4 bg-accent/10 border-accent text-sm">
+          محتاج تسجل دخول علشان تكمل الحجز.{" "}
+          <Link to="/login" className="text-primary font-bold underline">سجل دخول</Link>{" أو "}
+          <Link to="/signup" className="text-primary font-bold underline">أنشئ حساب</Link>
+        </Card>
+      )}
+
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <Card className="p-6">
             <h2 className="text-xl font-bold mb-4">اختار مقعدك</h2>
             <SeatGrid
-              totalSeats={ride.totalSeats}
-              reservedSeats={ride.reservedSeats}
+              totalSeats={ride.total_seats}
+              reservedSeats={[]}
               selectedSeats={selectedSeats}
               onToggle={toggleSeat}
             />
@@ -165,62 +146,23 @@ function BookingPage() {
             <h2 className="text-xl font-bold mb-4">بيانات الراكب</h2>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>الاسم بالكامل</FormLabel>
-                      <FormControl>
-                        <Input placeholder="مثلاً: محمد أحمد" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="phone"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>رقم الموبايل</FormLabel>
-                      <FormControl>
-                        <Input placeholder="01xxxxxxxxx" inputMode="numeric" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>البريد الإلكتروني</FormLabel>
-                      <FormControl>
-                        <Input type="email" placeholder="name@example.com" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="w-full bg-accent hover:bg-accent/90 text-accent-foreground"
-                  disabled={submitting}
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin ms-2" />
-                      جاري تأكيد الحجز...
-                    </>
-                  ) : (
-                    <>
-                      <Ticket className="h-4 w-4 ms-2" />
-                      تأكيد الحجز
-                    </>
-                  )}
+                <FormField control={form.control} name="name" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>الاسم بالكامل</FormLabel>
+                    <FormControl><Input placeholder="مثلاً: محمد أحمد" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="phone" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>رقم الموبايل</FormLabel>
+                    <FormControl><Input placeholder="01xxxxxxxxx" inputMode="numeric" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <Button type="submit" size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" disabled={submitting}>
+                  {submitting ? (<><Loader2 className="h-4 w-4 animate-spin ms-2" />جاري التأكيد...</>) :
+                    (<><Ticket className="h-4 w-4 ms-2" />تأكيد الحجز</>)}
                 </Button>
               </form>
             </Form>
@@ -230,21 +172,18 @@ function BookingPage() {
         <aside className="lg:col-span-1">
           <Card className="p-6 sticky top-20 space-y-4">
             <h3 className="text-lg font-bold border-b pb-2">ملخص الحجز</h3>
-            <Row label="شركة النقل" value={ride.company} />
-            <Row label="المسار" value={`${ride.from} ← ${ride.to}`} />
+            <Row label="المسار" value={`${ride.from_location} ← ${ride.to_location}`} />
             <Row label="التاريخ" value={formatDateShort(dateStr)} />
-            <Row label="الموعد" value={`${ride.departure} → ${ride.arrival}`} />
-            <Row label="المدة" value={formatDuration(ride.durationMin)} />
-            <Row
-              label="المقاعد"
-              value={selectedSeats.length ? selectedSeats.sort((a, b) => a - b).join(", ") : "—"}
-            />
+            <Row label="الموعد" value={`${ride.departure_time} → ${ride.arrival_time}`} />
+            <Row label="المدة" value={formatDuration(ride.duration_min)} />
+            <Row label="السعر للمقعد" value={formatEGP(Number(ride.price))} />
+            <Row label="المقاعد" value={selectedSeats.length ? selectedSeats.sort((a,b)=>a-b).join(", ") : "—"} />
             <div className="border-t pt-3 flex justify-between text-lg font-extrabold">
               <span>الإجمالي:</span>
               <span className="text-primary">{formatEGP(total)}</span>
             </div>
             <div className="pt-2">
-              <EgyptMap from={findGov(ride.from)} to={findGov(ride.to)} height="200px" />
+              <EgyptMap from={findLocation(ride.from_location)} to={findLocation(ride.to_location)} height="200px" />
             </div>
           </Card>
         </aside>

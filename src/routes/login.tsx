@@ -1,77 +1,74 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { Lock } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState, type FormEvent } from "react";
+import { LogIn, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { loginAdmin } from "@/lib/auth";
+import { supabase } from "@/integrations/supabase/client";
+
+interface Search { redirect?: string }
 
 export const Route = createFileRoute("/login")({
+  validateSearch: (s: Record<string, unknown>): Search => ({
+    redirect: typeof s.redirect === "string" ? s.redirect : undefined,
+  }),
   component: LoginPage,
 });
 
 function LoginPage() {
   const navigate = useNavigate();
-  const [username, setUsername] = useState("");
+  const search = Route.useSearch();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const submit = (e: React.FormEvent) => {
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) navigate({ to: search.redirect || "/", replace: true });
+    });
+  }, [navigate, search.redirect]);
+
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (loginAdmin(username, password)) {
-      navigate({ to: "/dashboard" });
-    } else {
-      setError("بيانات الدخول غير صحيحة");
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setLoading(false);
+    if (error) {
+      toast.error(error.message || "خطأ في تسجيل الدخول");
+      return;
     }
+    toast.success("تم تسجيل الدخول");
+    navigate({ to: search.redirect || "/", replace: true });
   };
 
   return (
     <div className="container mx-auto px-4 py-16 max-w-md">
-      <Card className="p-8 shadow-lg">
-        <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-primary/10 text-primary mb-3">
-            <Lock className="h-6 w-6" />
-          </div>
-          <h1 className="text-2xl font-bold">دخول لوحة التحكم</h1>
-          <p className="text-sm text-muted-foreground mt-1">للأدمن فقط</p>
-        </div>
-        <form onSubmit={submit} className="space-y-4">
+      <Card className="p-8">
+        <h1 className="text-2xl font-extrabold text-center mb-2">تسجيل الدخول</h1>
+        <p className="text-sm text-muted-foreground text-center mb-6">ادخل ببياناتك علشان تكمل الحجز</p>
+        <form className="space-y-4" onSubmit={onSubmit}>
           <div className="space-y-1.5">
-            <Label htmlFor="u">اسم المستخدم</Label>
-            <Input
-              id="u"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="admin"
-              autoComplete="username"
-            />
+            <Label htmlFor="email">البريد الإلكتروني</Label>
+            <Input id="email" type="email" required dir="ltr"
+              value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="p">كلمة المرور</Label>
-            <Input
-              id="p"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-            />
+            <Label htmlFor="password">كلمة السر</Label>
+            <Input id="password" type="password" required minLength={6}
+              value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
           </div>
-          {error && (
-            <div className="text-sm text-destructive bg-destructive/10 px-3 py-2 rounded">
-              {error}
-            </div>
-          )}
-          <Button type="submit" className="w-full" size="lg">
-            تسجيل الدخول
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? <Loader2 className="h-4 w-4 animate-spin ms-2" /> : <LogIn className="h-4 w-4 ms-2" />}
+            دخول
           </Button>
-          <p className="text-xs text-center text-muted-foreground">
-            <Link to="/" className="hover:underline">
-              العودة للرئيسية
-            </Link>
-          </p>
         </form>
+        <p className="text-sm text-center mt-6 text-muted-foreground">
+          ما عندكش حساب؟{" "}
+          <Link to="/signup" className="text-primary font-semibold underline">إنشاء حساب جديد</Link>
+        </p>
       </Card>
     </div>
   );
