@@ -14,16 +14,199 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      bookings: {
+        Row: {
+          created_at: string
+          id: string
+          passenger_name: string
+          passenger_phone: string
+          ride_date: string
+          ride_id: string
+          seats: string
+          seats_count: number
+          status: string
+          total: number
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          passenger_name: string
+          passenger_phone: string
+          ride_date: string
+          ride_id: string
+          seats: string
+          seats_count?: number
+          status?: string
+          total: number
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          passenger_name?: string
+          passenger_phone?: string
+          ride_date?: string
+          ride_id?: string
+          seats?: string
+          seats_count?: number
+          status?: string
+          total?: number
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "rides"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      drivers: {
+        Row: {
+          bus_number: string | null
+          created_at: string
+          full_name: string
+          id: string
+          license_number: string | null
+          phone: string
+          photo_url: string | null
+          status: string
+          user_id: string | null
+        }
+        Insert: {
+          bus_number?: string | null
+          created_at?: string
+          full_name: string
+          id?: string
+          license_number?: string | null
+          phone: string
+          photo_url?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          bus_number?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          license_number?: string | null
+          phone?: string
+          photo_url?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string
+          id: string
+          phone: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          id: string
+          phone?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          phone?: string | null
+        }
+        Relationships: []
+      }
+      rides: {
+        Row: {
+          active: boolean
+          arrival_time: string
+          created_at: string
+          departure_time: string
+          driver_id: string | null
+          duration_min: number
+          from_location: string
+          id: string
+          price: number
+          to_location: string
+          total_seats: number
+        }
+        Insert: {
+          active?: boolean
+          arrival_time: string
+          created_at?: string
+          departure_time: string
+          driver_id?: string | null
+          duration_min: number
+          from_location: string
+          id?: string
+          price: number
+          to_location: string
+          total_seats?: number
+        }
+        Update: {
+          active?: boolean
+          arrival_time?: string
+          created_at?: string
+          departure_time?: string
+          driver_id?: string | null
+          duration_min?: number
+          from_location?: string
+          id?: string
+          price?: number
+          to_location?: string
+          total_seats?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rides_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "driver" | "passenger"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +333,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "driver", "passenger"],
+    },
   },
 } as const
