@@ -8,6 +8,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { Bus } from "lucide-react";
+import { Toaster } from "@/components/ui/sonner";
 
 import appCss from "../styles.css?url";
 
@@ -151,6 +152,7 @@ function RootComponent() {
             © {new Date().getFullYear()} Simple Ride Booker — جميع الحقوق محفوظة
           </div>
         </footer>
+        <Toaster position="top-center" richColors />
       </div>
     </QueryClientProvider>
   );
