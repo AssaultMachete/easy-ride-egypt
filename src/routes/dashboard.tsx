@@ -234,7 +234,7 @@ function DashboardPage() {
                 cx="50%"
                 cy="50%"
                 outerRadius={100}
-                label={(e) => `${e.name}: ${e.value}`}
+                label={(e: { name: string; value: number }) => `${e.name}: ${e.value}`}
               >
                 {byCompany.map((_, i) => (
                   <Cell key={i} fill={COLORS[i % COLORS.length]} />
