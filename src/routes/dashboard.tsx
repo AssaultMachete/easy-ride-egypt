@@ -3,55 +3,27 @@ import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  PieChart,
-  Pie,
-  Cell,
-  Legend,
-  CartesianGrid,
+  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
+  LineChart, Line, PieChart, Pie, Cell, Legend, CartesianGrid,
 } from "recharts";
 import * as XLSX from "xlsx";
-import {
-  DollarSign,
-  Ticket,
-  Users,
-  TrendingUp,
-  RefreshCw,
-  Download,
-  LogOut,
-  Search,
-} from "lucide-react";
+import { DollarSign, Ticket, Users, TrendingUp, RefreshCw, Download, LogOut, Search, Plus, Trash2, Shield } from "lucide-react";
 import { toast } from "sonner";
 
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { isAdminAuthed, logoutAdmin } from "@/lib/auth";
-import { listBookings, type BookingRow } from "@/lib/bookings.functions";
-import { GOVERNORATES } from "@/data/governorates";
+import { Label } from "@/components/ui/label";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { formatEGP, formatDateShort } from "@/lib/format";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  checkMyRole, claimAdminIfNone,
+  adminListBookings, adminListPassengers, adminListDrivers,
+  adminCreateDriver, adminDeleteDriver,
+} from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/dashboard")({
   component: DashboardPage,
@@ -59,154 +31,173 @@ export const Route = createFileRoute("/dashboard")({
 
 const COLORS = ["#1E40AF", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#06B6D4", "#EC4899"];
 
+interface BookingRecord {
+  id: string;
+  user_id: string | null;
+  ride_date: string;
+  passenger_name: string;
+  passenger_phone: string;
+  seats: string;
+  seats_count: number;
+  total: number;
+  status: string;
+  created_at: string;
+  rides: { from_location: string; to_location: string; departure_time: string; price: number } | null;
+}
+
 function DashboardPage() {
   const navigate = useNavigate();
-  const list = useServerFn(listBookings);
-  const [authed, setAuthed] = useState<boolean | null>(null);
+  const [ready, setReady] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const checkRole = useServerFn(checkMyRole);
+  const claimAdmin = useServerFn(claimAdminIfNone);
 
   useEffect(() => {
-    if (!isAdminAuthed()) {
-      navigate({ to: "/login" });
-    } else {
-      setAuthed(true);
-    }
-  }, [navigate]);
-
-  const { data, isLoading, refetch, isFetching } = useQuery({
-    queryKey: ["bookings"],
-    queryFn: () => list(),
-    enabled: authed === true,
-  });
-
-  const rows: BookingRow[] = data?.rows ?? [];
-
-  // Filters
-  const [search, setSearch] = useState("");
-  const [govFilter, setGovFilter] = useState<string>("all");
-  const [dateFilter, setDateFilter] = useState<string>("");
-
-  const filtered = useMemo(() => {
-    return rows.filter((r) => {
-      if (search) {
-        const q = search.toLowerCase();
-        if (
-          !r.name.toLowerCase().includes(q) &&
-          !r.phone.includes(q) &&
-          !r.bookingId.toLowerCase().includes(q)
-        )
-          return false;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!data.session) {
+        navigate({ to: "/login", search: { redirect: "/dashboard" } });
+        return;
       }
-      if (govFilter !== "all" && r.from !== govFilter && r.to !== govFilter) return false;
-      if (dateFilter && r.date !== dateFilter) return false;
-      return true;
+      checkRole().then((r) => { setIsAdmin(r.isAdmin); setReady(true); });
     });
-  }, [rows, search, govFilter, dateFilter]);
+  }, [navigate, checkRole]);
 
-  // KPIs
-  const totalRevenue = rows.reduce((a, r) => a + r.total, 0);
-  const totalBookings = rows.length;
-  const totalPassengers = rows.reduce((a, r) => a + (r.seats ? r.seats.split(",").length : 0), 0);
-  const avgTicket = totalBookings ? totalRevenue / totalBookings : 0;
+  const handleClaim = async () => {
+    const r = await claimAdmin();
+    if (r.promoted) { toast.success("تم ترقيتك إلى أدمن"); setIsAdmin(true); }
+    else toast.error("يوجد أدمن بالفعل في النظام");
+  };
 
-  // Top 5 routes
+  const handleLogout = async () => { await supabase.auth.signOut(); navigate({ to: "/login" }); };
+
+  if (!ready) return <div className="container mx-auto px-4 py-16 text-center text-muted-foreground">جاري التحميل...</div>;
+
+  if (!isAdmin) {
+    return (
+      <div className="container mx-auto px-4 py-16 max-w-md">
+        <Card className="p-8 text-center space-y-4">
+          <Shield className="h-12 w-12 mx-auto text-muted-foreground" />
+          <h1 className="text-xl font-bold">لوحة التحكم محمية</h1>
+          <p className="text-sm text-muted-foreground">
+            لو إنت أول مستخدم، تقدر تترقّى لأدمن دلوقتي. غير كده محتاج أدمن موجود يضيفك.
+          </p>
+          <Button onClick={handleClaim} className="w-full">ترقّي إلى أدمن (إذا لم يوجد)</Button>
+          <Button variant="ghost" onClick={handleLogout} className="w-full">خروج</Button>
+        </Card>
+      </div>
+    );
+  }
+
+  return <AdminPanel onLogout={handleLogout} />;
+}
+
+function AdminPanel({ onLogout }: { onLogout: () => void }) {
+  const listB = useServerFn(adminListBookings);
+  const listP = useServerFn(adminListPassengers);
+  const listD = useServerFn(adminListDrivers);
+
+  const bookingsQ = useQuery({ queryKey: ["admin-bookings"], queryFn: () => listB() });
+  const passengersQ = useQuery({ queryKey: ["admin-passengers"], queryFn: () => listP() });
+  const driversQ = useQuery({ queryKey: ["admin-drivers"], queryFn: () => listD() });
+
+  const bookings: BookingRecord[] = (bookingsQ.data?.bookings ?? []) as BookingRecord[];
+  const passengers = passengersQ.data?.passengers ?? [];
+  const drivers = driversQ.data?.drivers ?? [];
+
+  const [search, setSearch] = useState("");
+  const filteredBookings = useMemo(() => {
+    if (!search) return bookings;
+    const q = search.toLowerCase();
+    return bookings.filter((b) =>
+      b.passenger_name.toLowerCase().includes(q) ||
+      b.passenger_phone.includes(q) ||
+      b.id.toLowerCase().includes(q),
+    );
+  }, [bookings, search]);
+
+  const totalRevenue = bookings.reduce((a, b) => a + Number(b.total), 0);
+  const totalPassengers = bookings.reduce((a, b) => a + b.seats_count, 0);
+  const avgTicket = bookings.length ? totalRevenue / bookings.length : 0;
+
   const topRoutes = useMemo(() => {
     const map = new Map<string, number>();
-    rows.forEach((r) => {
-      const k = `${r.from} ← ${r.to}`;
+    bookings.forEach((b) => {
+      if (!b.rides) return;
+      const k = `${b.rides.from_location} ← ${b.rides.to_location}`;
       map.set(k, (map.get(k) || 0) + 1);
     });
-    return Array.from(map.entries())
-      .map(([route, count]) => ({ route, count }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 5);
-  }, [rows]);
+    return Array.from(map.entries()).map(([route, count]) => ({ route, count })).sort((a, b) => b.count - a.count).slice(0, 5);
+  }, [bookings]);
 
-  // Sales last 30 days
   const salesByDay = useMemo(() => {
     const days = new Map<string, number>();
     for (let i = 29; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
+      const d = new Date(); d.setDate(d.getDate() - i);
       days.set(d.toISOString().slice(0, 10), 0);
     }
-    rows.forEach((r) => {
-      const d = (r.bookedAt || "").slice(0, 10);
-      if (days.has(d)) days.set(d, (days.get(d) || 0) + r.total);
+    bookings.forEach((b) => {
+      const d = (b.created_at || "").slice(0, 10);
+      if (days.has(d)) days.set(d, (days.get(d) || 0) + Number(b.total));
     });
-    return Array.from(days.entries()).map(([date, total]) => ({
-      date: date.slice(5),
-      total,
-    }));
-  }, [rows]);
+    return Array.from(days.entries()).map(([date, total]) => ({ date: date.slice(5), total }));
+  }, [bookings]);
 
-  // Pie by company
-  const byCompany = useMemo(() => {
+  const byRoute = useMemo(() => {
     const map = new Map<string, number>();
-    rows.forEach((r) => map.set(r.company, (map.get(r.company) || 0) + 1));
+    bookings.forEach((b) => {
+      if (!b.rides) return;
+      const k = `${b.rides.from_location} ← ${b.rides.to_location}`;
+      map.set(k, (map.get(k) || 0) + b.seats_count);
+    });
     return Array.from(map.entries()).map(([name, value]) => ({ name, value }));
-  }, [rows]);
+  }, [bookings]);
 
   const exportExcel = () => {
-    const ws = XLSX.utils.json_to_sheet(filtered);
+    const ws = XLSX.utils.json_to_sheet(filteredBookings.map((b) => ({
+      رقم_الحجز: b.id.slice(0, 8),
+      الاسم: b.passenger_name,
+      الموبايل: b.passenger_phone,
+      من: b.rides?.from_location ?? "",
+      إلى: b.rides?.to_location ?? "",
+      التاريخ: b.ride_date,
+      المقاعد: b.seats,
+      الإجمالي: Number(b.total),
+      تاريخ_الحجز: b.created_at,
+    })));
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Bookings");
     XLSX.writeFile(wb, `bookings_${new Date().toISOString().slice(0, 10)}.xlsx`);
     toast.success("تم تصدير الملف");
   };
 
-  const handleRefresh = async () => {
-    await refetch();
-    toast.success("تم تحديث البيانات");
-  };
-
-  const handleLogout = () => {
-    logoutAdmin();
-    navigate({ to: "/login" });
-  };
-
-  if (authed !== true) return null;
-
   return (
     <div className="container mx-auto px-4 py-8 space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-3xl font-extrabold">لوحة التحكم</h1>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={handleRefresh} disabled={isFetching}>
-            <RefreshCw className={`h-4 w-4 ms-2 ${isFetching ? "animate-spin" : ""}`} />
-            تحديث البيانات
+          <Button variant="outline" onClick={() => { bookingsQ.refetch(); passengersQ.refetch(); driversQ.refetch(); }}>
+            <RefreshCw className="h-4 w-4 ms-2" /> تحديث
           </Button>
-          <Button variant="ghost" onClick={handleLogout}>
-            <LogOut className="h-4 w-4 ms-2" />
-            خروج
-          </Button>
+          <Button variant="ghost" onClick={onLogout}><LogOut className="h-4 w-4 ms-2" />خروج</Button>
         </div>
       </div>
 
-      {data?.error && (
-        <Card className="p-4 bg-destructive/10 text-destructive text-sm">{data.error}</Card>
-      )}
-
-      {/* KPI cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <KPI icon={<DollarSign />} label="إجمالي الإيرادات" value={formatEGP(totalRevenue)} />
-        <KPI icon={<Ticket />} label="إجمالي الحجوزات" value={String(totalBookings)} />
+        <KPI icon={<Ticket />} label="إجمالي الحجوزات" value={String(bookings.length)} />
         <KPI icon={<Users />} label="عدد الركاب" value={String(totalPassengers)} />
-        <KPI icon={<TrendingUp />} label="متوسط سعر التذكرة" value={formatEGP(Math.round(avgTicket))} />
+        <KPI icon={<TrendingUp />} label="متوسط التذكرة" value={formatEGP(Math.round(avgTicket))} />
       </div>
 
-      {/* Charts */}
       <div className="grid lg:grid-cols-2 gap-4">
         <Card className="p-4">
           <h3 className="font-bold mb-3">أعلى 5 خطوط سير</h3>
           <ResponsiveContainer width="100%" height={280}>
             <BarChart data={topRoutes}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="route" tick={{ fontSize: 11 }} />
+              <XAxis dataKey="route" tick={{ fontSize: 10 }} />
               <YAxis />
-              <Tooltip
-                formatter={(v: number) => [`${v} حجز`, "العدد"]}
-                labelFormatter={(l) => `الخط: ${l}`}
-              />
+              <Tooltip />
               <Bar dataKey="count" fill="#1E40AF" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
@@ -224,113 +215,169 @@ function DashboardPage() {
           </ResponsiveContainer>
         </Card>
         <Card className="p-4 lg:col-span-2">
-          <h3 className="font-bold mb-3">توزيع الحجوزات حسب شركة النقل</h3>
+          <h3 className="font-bold mb-3">توزيع المقاعد المحجوزة على الخطوط</h3>
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
-              <Pie
-                data={byCompany}
-                dataKey="value"
-                nameKey="name"
-                cx="50%"
-                cy="50%"
-                outerRadius={100}
-                label={(e: { name: string; value: number }) => `${e.name}: ${e.value}`}
-              >
-                {byCompany.map((_, i) => (
-                  <Cell key={i} fill={COLORS[i % COLORS.length]} />
-                ))}
+              <Pie data={byRoute} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100}
+                label={(e: { name: string; value: number }) => `${e.name}: ${e.value}`}>
+                {byRoute.map((_, i) => (<Cell key={i} fill={COLORS[i % COLORS.length]} />))}
               </Pie>
-              <Tooltip formatter={(v: number, n) => [`${v} حجز`, n]} />
+              <Tooltip />
               <Legend />
             </PieChart>
           </ResponsiveContainer>
         </Card>
       </div>
 
-      {/* Table */}
-      <Card className="p-4">
-        <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-          <h3 className="font-bold">كل الحجوزات</h3>
-          <Button variant="outline" onClick={exportExcel}>
-            <Download className="h-4 w-4 ms-2" />
-            تصدير Excel
-          </Button>
-        </div>
-        <div className="grid md:grid-cols-3 gap-2 mb-4">
-          <div className="relative">
-            <Search className="h-4 w-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="ابحث بالاسم أو الموبايل أو رقم الحجز"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="ps-3 pe-9"
-            />
-          </div>
-          <Select value={govFilter} onValueChange={setGovFilter}>
-            <SelectTrigger>
-              <SelectValue placeholder="فلتر المحافظة" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">كل المحافظات</SelectItem>
-              {GOVERNORATES.map((g) => (
-                <SelectItem key={g.name} value={g.name}>
-                  {g.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Input type="date" value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} />
-        </div>
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>رقم الحجز</TableHead>
-                <TableHead>الاسم</TableHead>
-                <TableHead>الموبايل</TableHead>
-                <TableHead>من → إلى</TableHead>
-                <TableHead>التاريخ</TableHead>
-                <TableHead>المقاعد</TableHead>
-                <TableHead>الشركة</TableHead>
-                <TableHead>الإجمالي</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading ? (
-                <TableRow>
-                  <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
-                    جاري التحميل...
-                  </TableCell>
-                </TableRow>
-              ) : filtered.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
-                    لا توجد حجوزات
-                  </TableCell>
-                </TableRow>
-              ) : (
-                filtered.map((r) => (
-                  <TableRow key={r.bookingId}>
-                    <TableCell className="font-mono text-xs">{r.bookingId}</TableCell>
-                    <TableCell>{r.name}</TableCell>
-                    <TableCell dir="ltr">{r.phone}</TableCell>
-                    <TableCell>
-                      {r.from} ← {r.to}
-                    </TableCell>
-                    <TableCell>{r.date ? formatDateShort(r.date) : "—"}</TableCell>
-                    <TableCell>{r.seats}</TableCell>
-                    <TableCell>{r.company}</TableCell>
-                    <TableCell className="font-semibold text-primary">
-                      {formatEGP(r.total)}
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </Card>
+      <Tabs defaultValue="bookings">
+        <TabsList>
+          <TabsTrigger value="bookings">الحجوزات ({bookings.length})</TabsTrigger>
+          <TabsTrigger value="passengers">الركاب ({passengers.length})</TabsTrigger>
+          <TabsTrigger value="drivers">السواقين ({drivers.length})</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="bookings">
+          <Card className="p-4">
+            <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+              <h3 className="font-bold">كل الحجوزات</h3>
+              <div className="flex gap-2">
+                <div className="relative">
+                  <Search className="h-4 w-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                  <Input placeholder="ابحث..." value={search} onChange={(e) => setSearch(e.target.value)} className="ps-3 pe-9 w-56" />
+                </div>
+                <Button variant="outline" onClick={exportExcel}><Download className="h-4 w-4 ms-2" />تصدير</Button>
+              </div>
+            </div>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader><TableRow>
+                  <TableHead>رقم</TableHead><TableHead>الاسم</TableHead><TableHead>الموبايل</TableHead>
+                  <TableHead>من ← إلى</TableHead><TableHead>التاريخ</TableHead>
+                  <TableHead>المقاعد</TableHead><TableHead>الإجمالي</TableHead>
+                </TableRow></TableHeader>
+                <TableBody>
+                  {filteredBookings.length === 0 ? (
+                    <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">لا توجد حجوزات</TableCell></TableRow>
+                  ) : filteredBookings.map((b) => (
+                    <TableRow key={b.id}>
+                      <TableCell className="font-mono text-xs">{b.id.slice(0, 8)}</TableCell>
+                      <TableCell>{b.passenger_name}</TableCell>
+                      <TableCell dir="ltr">{b.passenger_phone}</TableCell>
+                      <TableCell>{b.rides ? `${b.rides.from_location} ← ${b.rides.to_location}` : "—"}</TableCell>
+                      <TableCell>{formatDateShort(b.ride_date)}</TableCell>
+                      <TableCell>{b.seats}</TableCell>
+                      <TableCell className="font-semibold text-primary">{formatEGP(Number(b.total))}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="passengers">
+          <Card className="p-4">
+            <h3 className="font-bold mb-4">كل الركاب المسجلين</h3>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader><TableRow>
+                  <TableHead>الاسم</TableHead><TableHead>الموبايل</TableHead><TableHead>تاريخ التسجيل</TableHead>
+                </TableRow></TableHeader>
+                <TableBody>
+                  {passengers.length === 0 ? (
+                    <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground py-8">لا يوجد ركاب</TableCell></TableRow>
+                  ) : passengers.map((p) => (
+                    <TableRow key={p.id}>
+                      <TableCell>{p.full_name || "—"}</TableCell>
+                      <TableCell dir="ltr">{p.phone || "—"}</TableCell>
+                      <TableCell>{p.created_at ? formatDateShort(p.created_at) : "—"}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="drivers">
+          <DriversTab drivers={drivers} onChanged={() => driversQ.refetch()} />
+        </TabsContent>
+      </Tabs>
     </div>
+  );
+}
+
+function DriversTab({ drivers, onChanged }: { drivers: Array<{ id: string; full_name: string; phone: string; license_number: string | null; bus_number: string | null; status: string }>; onChanged: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [license, setLicense] = useState("");
+  const [bus, setBus] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const create = useServerFn(adminCreateDriver);
+  const del = useServerFn(adminDeleteDriver);
+
+  const onCreate = async () => {
+    if (!/^01[0125]\d{8}$/.test(phone)) { toast.error("رقم موبايل غير صحيح"); return; }
+    setSaving(true);
+    try {
+      await create({ data: { full_name: fullName, phone, license_number: license || null, bus_number: bus || null } });
+      toast.success("تمت إضافة السواق");
+      setOpen(false); setFullName(""); setPhone(""); setLicense(""); setBus("");
+      onChanged();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "فشل"); }
+    finally { setSaving(false); }
+  };
+
+  const onDelete = async (id: string) => {
+    if (!confirm("متأكد من حذف السواق؟")) return;
+    try { await del({ data: { id } }); toast.success("تم الحذف"); onChanged(); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "فشل"); }
+  };
+
+  return (
+    <Card className="p-4">
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="font-bold">السواقين</h3>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild><Button><Plus className="h-4 w-4 ms-2" />إضافة سواق</Button></DialogTrigger>
+          <DialogContent>
+            <DialogHeader><DialogTitle>سواق جديد</DialogTitle></DialogHeader>
+            <div className="space-y-3">
+              <div className="space-y-1.5"><Label>الاسم</Label><Input value={fullName} onChange={(e) => setFullName(e.target.value)} /></div>
+              <div className="space-y-1.5"><Label>الموبايل</Label><Input dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01xxxxxxxxx" /></div>
+              <div className="space-y-1.5"><Label>رقم الرخصة</Label><Input value={license} onChange={(e) => setLicense(e.target.value)} /></div>
+              <div className="space-y-1.5"><Label>رقم الأتوبيس</Label><Input value={bus} onChange={(e) => setBus(e.target.value)} /></div>
+            </div>
+            <DialogFooter><Button onClick={onCreate} disabled={saving || !fullName || !phone}>حفظ</Button></DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+      <div className="overflow-x-auto">
+        <Table>
+          <TableHeader><TableRow>
+            <TableHead>الاسم</TableHead><TableHead>الموبايل</TableHead>
+            <TableHead>الرخصة</TableHead><TableHead>الأتوبيس</TableHead>
+            <TableHead>الحالة</TableHead><TableHead></TableHead>
+          </TableRow></TableHeader>
+          <TableBody>
+            {drivers.length === 0 ? (
+              <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">لا يوجد سواقين</TableCell></TableRow>
+            ) : drivers.map((d) => (
+              <TableRow key={d.id}>
+                <TableCell>{d.full_name}</TableCell>
+                <TableCell dir="ltr">{d.phone}</TableCell>
+                <TableCell>{d.license_number || "—"}</TableCell>
+                <TableCell>{d.bus_number || "—"}</TableCell>
+                <TableCell>{d.status}</TableCell>
+                <TableCell><Button variant="ghost" size="sm" onClick={() => onDelete(d.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </Card>
   );
 }
 
@@ -338,9 +385,7 @@ function KPI({ icon, label, value }: { icon: React.ReactNode; label: string; val
   return (
     <Card className="p-4">
       <div className="flex items-center gap-3">
-        <div className="h-10 w-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-          {icon}
-        </div>
+        <div className="h-10 w-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">{icon}</div>
         <div className="flex-1 min-w-0">
           <div className="text-xs text-muted-foreground">{label}</div>
           <div className="text-lg font-extrabold truncate">{value}</div>
