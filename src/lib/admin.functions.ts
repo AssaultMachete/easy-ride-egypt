@@ -14,24 +14,6 @@ async function assertAdmin(userId: string) {
   if (!data) throw new Error("صلاحيات الأدمن مطلوبة");
 }
 
-/** Allow the first authenticated user to claim admin (bootstrap). */
-export const claimAdminIfNone = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { userId } = context;
-    const { count, error } = await supabaseAdmin
-      .from("user_roles")
-      .select("id", { count: "exact", head: true })
-      .eq("role", "admin");
-    if (error) throw new Error(error.message);
-    if ((count ?? 0) > 0) return { promoted: false, reason: "admin_exists" as const };
-    const { error: insErr } = await supabaseAdmin
-      .from("user_roles")
-      .insert({ user_id: userId, role: "admin" });
-    if (insErr) throw new Error(insErr.message);
-    return { promoted: true, reason: null };
-  });
-
 export const checkMyRole = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
