@@ -25,6 +25,13 @@ export const Route = createFileRoute("/")({
 
 function HomePage() {
   const navigate = useNavigate();
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (!data.session) navigate({ to: "/welcome", replace: true });
+    });
+  }, [navigate]);
+
   const list = useServerFn(listRides);
   const { data } = useQuery({ queryKey: ["rides"], queryFn: () => list() });
   const allRides = data?.rides ?? [];
