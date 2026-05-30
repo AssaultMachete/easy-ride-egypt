@@ -18,6 +18,7 @@ import { LOCATIONS, findLocation } from "@/data/ismailia";
 import { listRides, type RideRow } from "@/lib/rides.functions";
 import { EgyptMap } from "@/components/EgyptMap";
 import { formatEGP, formatDuration, formatDateShort } from "@/lib/format";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
