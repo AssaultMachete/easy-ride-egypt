@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
-import { UserPlus, Loader2 } from "lucide-react";
+import { UserPlus, Loader2, Bus, User } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -9,16 +9,26 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 
+interface Search { role?: "driver" | "passenger" }
+
 export const Route = createFileRoute("/signup")({
+  validateSearch: (s: Record<string, unknown>): Search => ({
+    role: s.role === "driver" ? "driver" : "passenger",
+  }),
   component: SignupPage,
 });
 
 function SignupPage() {
   const navigate = useNavigate();
+  const search = Route.useSearch();
+  const isDriver = search.role === "driver";
+
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [license, setLicense] = useState("");
+  const [bus, setBus] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -39,7 +49,12 @@ function SignupPage() {
       password,
       options: {
         emailRedirectTo: window.location.origin,
-        data: { full_name: fullName, phone },
+        data: {
+          full_name: fullName,
+          phone,
+          role: isDriver ? "driver" : "passenger",
+          ...(isDriver ? { license_number: license, bus_number: bus } : {}),
+        },
       },
     });
     setLoading(false);
@@ -54,8 +69,27 @@ function SignupPage() {
   return (
     <div className="container mx-auto px-4 py-16 max-w-md">
       <Card className="p-8">
-        <h1 className="text-2xl font-extrabold text-center mb-2">إنشاء حساب جديد</h1>
-        <p className="text-sm text-muted-foreground text-center mb-6">سجّل بياناتك علشان تقدر تحجز رحلاتك</p>
+        <div className="flex items-center justify-center gap-2 mb-2">
+          {isDriver ? <Bus className="h-6 w-6 text-accent" /> : <User className="h-6 w-6 text-primary" />}
+          <h1 className="text-2xl font-extrabold text-center">
+            {isDriver ? "إنشاء حساب سواق" : "إنشاء حساب راكب"}
+          </h1>
+        </div>
+        <p className="text-sm text-muted-foreground text-center mb-6">
+          {isDriver ? "سجّل بياناتك علشان تنضم لأسطول السواقين" : "سجّل بياناتك علشان تقدر تحجز رحلاتك"}
+        </p>
+
+        <div className="flex gap-2 mb-6">
+          <Link to="/signup" search={{ role: "passenger" }}
+            className={`flex-1 text-center py-2 rounded-md text-sm font-semibold border ${!isDriver ? "bg-primary text-primary-foreground border-primary" : "text-muted-foreground"}`}>
+            راكب
+          </Link>
+          <Link to="/signup" search={{ role: "driver" }}
+            className={`flex-1 text-center py-2 rounded-md text-sm font-semibold border ${isDriver ? "bg-accent text-accent-foreground border-accent" : "text-muted-foreground"}`}>
+            سواق
+          </Link>
+        </div>
+
         <form className="space-y-4" onSubmit={onSubmit}>
           <div className="space-y-1.5">
             <Label htmlFor="name">الاسم بالكامل</Label>
@@ -67,6 +101,20 @@ function SignupPage() {
             <Input id="phone" required inputMode="numeric" dir="ltr"
               value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01xxxxxxxxx" />
           </div>
+          {isDriver && (
+            <>
+              <div className="space-y-1.5">
+                <Label htmlFor="license">رقم الرخصة</Label>
+                <Input id="license" dir="ltr" maxLength={50}
+                  value={license} onChange={(e) => setLicense(e.target.value)} placeholder="رقم رخصة القيادة" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="bus">رقم الأتوبيس</Label>
+                <Input id="bus" dir="ltr" maxLength={50}
+                  value={bus} onChange={(e) => setBus(e.target.value)} placeholder="رقم لوحة الأتوبيس" />
+              </div>
+            </>
+          )}
           <div className="space-y-1.5">
             <Label htmlFor="email">البريد الإلكتروني</Label>
             <Input id="email" type="email" required dir="ltr"
@@ -77,7 +125,9 @@ function SignupPage() {
             <Input id="password" type="password" required minLength={6}
               value={password} onChange={(e) => setPassword(e.target.value)} placeholder="6 حروف على الأقل" />
           </div>
-          <Button type="submit" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" disabled={loading}>
+          <Button type="submit"
+            className={`w-full ${isDriver ? "bg-accent hover:bg-accent/90 text-accent-foreground" : ""}`}
+            disabled={loading}>
             {loading ? <Loader2 className="h-4 w-4 animate-spin ms-2" /> : <UserPlus className="h-4 w-4 ms-2" />}
             إنشاء الحساب
           </Button>

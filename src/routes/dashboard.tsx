@@ -182,12 +182,15 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         <KPI icon={<DollarSign />} label="إجمالي الإيرادات" value={formatEGP(totalRevenue)} />
-        <KPI icon={<Ticket />} label="إجمالي الحجوزات" value={String(bookings.length)} />
+        <KPI icon={<Ticket />} label="عدد الرحلات المحجوزة" value={String(bookings.length)} />
         <KPI icon={<Users />} label="عدد الركاب" value={String(totalPassengers)} />
         <KPI icon={<TrendingUp />} label="متوسط التذكرة" value={formatEGP(Math.round(avgTicket))} />
+        <KPI icon={<Users />} label="مستخدمين مسجّلين" value={String(passengers.length)} />
+        <KPI icon={<Users />} label="عدد السواقين" value={String(drivers.length)} />
       </div>
+
 
       <div className="grid lg:grid-cols-2 gap-4">
         <Card className="p-4">
