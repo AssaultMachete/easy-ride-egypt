@@ -20,7 +20,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { formatEGP, formatDateShort } from "@/lib/format";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  checkMyRole, claimAdminIfNone,
+  checkMyRole,
   adminListBookings, adminListPassengers, adminListDrivers,
   adminCreateDriver, adminDeleteDriver,
 } from "@/lib/admin.functions";
