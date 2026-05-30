@@ -50,7 +50,6 @@ function DashboardPage() {
   const [ready, setReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const checkRole = useServerFn(checkMyRole);
-  const claimAdmin = useServerFn(claimAdminIfNone);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -62,12 +61,6 @@ function DashboardPage() {
     });
   }, [navigate, checkRole]);
 
-  const handleClaim = async () => {
-    const r = await claimAdmin();
-    if (r.promoted) { toast.success("تم ترقيتك إلى أدمن"); setIsAdmin(true); }
-    else toast.error("يوجد أدمن بالفعل في النظام");
-  };
-
   const handleLogout = async () => { await supabase.auth.signOut(); navigate({ to: "/login" }); };
 
   if (!ready) return <div className="container mx-auto px-4 py-16 text-center text-muted-foreground">جاري التحميل...</div>;
@@ -76,12 +69,11 @@ function DashboardPage() {
     return (
       <div className="container mx-auto px-4 py-16 max-w-md">
         <Card className="p-8 text-center space-y-4">
-          <Shield className="h-12 w-12 mx-auto text-muted-foreground" />
+          <ShieldAlert className="h-12 w-12 mx-auto text-destructive" />
           <h1 className="text-xl font-bold">لوحة التحكم محمية</h1>
           <p className="text-sm text-muted-foreground">
-            لو إنت أول مستخدم، تقدر تترقّى لأدمن دلوقتي. غير كده محتاج أدمن موجود يضيفك.
+            الوصول لهذه الصفحة مقتصر على الأدمن فقط. لو محتاج صلاحية الأدمن، لازم أدمن موجود يضيفك من قاعدة البيانات.
           </p>
-          <Button onClick={handleClaim} className="w-full">ترقّي إلى أدمن (إذا لم يوجد)</Button>
           <Button variant="ghost" onClick={handleLogout} className="w-full">خروج</Button>
         </Card>
       </div>
