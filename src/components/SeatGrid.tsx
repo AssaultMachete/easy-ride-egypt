@@ -8,8 +8,10 @@ interface SeatGridProps {
 }
 
 export function SeatGrid({ totalSeats, reservedSeats, selectedSeats, onToggle }: SeatGridProps) {
-  // 10 rows of 4 (2-aisle-2)
-  const rows = Math.ceil(totalSeats / 4);
+  // Microbus layout: front passenger seat (1) next to driver, then rows of 3 (1-aisle-2)
+  const frontSeat = totalSeats >= 1 ? 1 : 0;
+  const remaining = Math.max(0, totalSeats - frontSeat);
+  const rows = Math.ceil(remaining / 3);
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-center gap-4 text-xs flex-wrap">
@@ -17,18 +19,33 @@ export function SeatGrid({ totalSeats, reservedSeats, selectedSeats, onToggle }:
         <Legend color="bg-primary" label="محدد" />
         <Legend color="bg-muted-foreground/40" label="محجوز" />
       </div>
-      <div className="mx-auto max-w-sm rounded-2xl border-2 bg-card p-4 shadow-sm">
+      <div className="mx-auto max-w-xs rounded-2xl border-2 bg-card p-4 shadow-sm">
         <div className="mb-3 text-center text-xs text-muted-foreground border-b pb-2">
-          🚌 مقدمة الأتوبيس
+          🚐 مقدمة الميكروباص
+        </div>
+        <div className="flex items-center justify-between gap-1 mb-2 pb-2 border-b border-dashed">
+          {frontSeat ? (
+            <Seat
+              n={1}
+              reserved={reservedSeats.includes(1)}
+              selected={selectedSeats.includes(1)}
+              onToggle={onToggle}
+            />
+          ) : (
+            <span className="w-10" />
+          )}
+          <span className="flex h-10 w-10 items-center justify-center rounded-md bg-muted text-xs text-muted-foreground" aria-label="السائق">
+            🧑‍✈️
+          </span>
         </div>
         <div className="space-y-2">
           {Array.from({ length: rows }).map((_, rowIdx) => {
-            const base = rowIdx * 4;
-            const seats = [base + 1, base + 2, base + 3, base + 4].filter((n) => n <= totalSeats);
+            const base = frontSeat + rowIdx * 3;
+            const seats = [base + 1, base + 2, base + 3].filter((n) => n <= totalSeats);
             return (
               <div key={rowIdx} className="flex items-center justify-between gap-1">
                 <div className="flex gap-1">
-                  {seats.slice(0, 2).map((s) => (
+                  {seats.slice(0, 1).map((s) => (
                     <Seat
                       key={s}
                       n={s}
@@ -40,7 +57,7 @@ export function SeatGrid({ totalSeats, reservedSeats, selectedSeats, onToggle }:
                 </div>
                 <span className="w-4 text-center text-[10px] text-muted-foreground">|</span>
                 <div className="flex gap-1">
-                  {seats.slice(2, 4).map((s) => (
+                  {seats.slice(1, 3).map((s) => (
                     <Seat
                       key={s}
                       n={s}
