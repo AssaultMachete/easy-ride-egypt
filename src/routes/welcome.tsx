@@ -37,7 +37,7 @@ function WelcomePage() {
           <ChoiceCard
             icon={<Bus className="h-10 w-10" />}
             title="تسجيل كسواق"
-            desc="انضم لأسطول السواقين وأضف بياناتك (الرخصة ورقم الأتوبيس)."
+            desc="انضم لأسطول السواقين وأضف بياناتك (الرخصة ورقم الميكروباص)."
             to="driver"
             accent
           />

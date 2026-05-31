@@ -74,7 +74,7 @@ export function EgyptMapInner({ from, to, bus, height = "400px" }: Props) {
         )}
         {bus && (
           <Marker position={[bus.lat, bus.lng]} icon={busIcon}>
-            <Popup>الأتوبيس الآن</Popup>
+            <Popup>الميكروباص الآن</Popup>
           </Marker>
         )}
         <FitBounds from={from} to={to} />
