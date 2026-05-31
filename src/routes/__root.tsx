@@ -74,15 +74,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "احجز رحلتك بسهولة | Simple Ride Booker" },
+      { title: "احجز رحلتك بسهولة | Smart Bus" },
       {
         name: "description",
         content: "حجز تذاكر الميكروباص بين محافظات مصر بأسهل طريقة. اختر مقعدك، ادفع، واتتبع رحلتك.",
       },
-      { property: "og:title", content: "احجز رحلتك بسهولة | Simple Ride Booker" },
+      { property: "og:title", content: "احجز رحلتك بسهولة | Smart Bus" },
       { property: "og:description", content: "A modern, responsive RTL bus booking web app for Egypt, featuring real-time tracking and an admin dashboard." },
       { property: "og:type", content: "website" },
-      { name: "twitter:title", content: "احجز رحلتك بسهولة | Simple Ride Booker" },
+      { name: "twitter:title", content: "احجز رحلتك بسهولة | Smart Bus" },
       { name: "description", content: "A modern, responsive RTL bus booking web app for Egypt, featuring real-time tracking and an admin dashboard." },
       { name: "twitter:description", content: "A modern, responsive RTL bus booking web app for Egypt, featuring real-time tracking and an admin dashboard." },
       { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/6ce840d4-a10b-4dbb-931f-a88e03ffd38f/id-preview-a22511e2--d33971ca-6c4a-440e-8f4f-ce24c75097ef.lovable.app-1779618710934.png" },
@@ -125,7 +125,7 @@ function Header() {
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
         <Link to="/" className="flex items-center gap-2 font-bold text-lg text-primary">
           <Bus className="h-6 w-6" />
-          <span>Simple Ride Booker</span>
+          <span>Smart Bus</span>
         </Link>
         <nav className="flex items-center gap-4 text-sm">
           <Link to="/" className="text-muted-foreground hover:text-foreground transition-colors">
@@ -155,7 +155,7 @@ function RootComponent() {
         </main>
         <footer className="border-t bg-card mt-12">
           <div className="container mx-auto px-4 py-6 text-center text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Simple Ride Booker — جميع الحقوق محفوظة
+            © {new Date().getFullYear()} Smart Bus — جميع الحقوق محفوظة
           </div>
         </footer>
         <Toaster position="top-center" richColors />
