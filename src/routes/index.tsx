@@ -60,7 +60,7 @@ function HomePage() {
         <div className="container mx-auto px-4 py-16 md:py-24 text-center">
           <h1 className="text-4xl md:text-6xl font-extrabold mb-4">احجز رحلتك في الإسماعيلية</h1>
           <p className="text-lg md:text-xl text-primary-foreground/90 max-w-2xl mx-auto">
-            رحلات أتوبيس بين مدن الإسماعيلية وضواحيها — اختر مقعدك واتتبع رحلتك لحظة بلحظة.
+            رحلات ميكروباص بين مدن الإسماعيلية وضواحيها — اختر مقعدك واتتبع رحلتك لحظة بلحظة.
           </p>
         </div>
       </section>
