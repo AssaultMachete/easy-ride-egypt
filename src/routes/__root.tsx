@@ -77,7 +77,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "احجز رحلتك بسهولة | Simple Ride Booker" },
       {
         name: "description",
-        content: "حجز تذاكر الأتوبيس بين محافظات مصر بأسهل طريقة. اختر مقعدك، ادفع، واتتبع رحلتك.",
+        content: "حجز تذاكر الميكروباص بين محافظات مصر بأسهل طريقة. اختر مقعدك، ادفع، واتتبع رحلتك.",
       },
       { property: "og:title", content: "احجز رحلتك بسهولة | Simple Ride Booker" },
       { property: "og:description", content: "A modern, responsive RTL bus booking web app for Egypt, featuring real-time tracking and an admin dashboard." },

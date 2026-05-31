@@ -109,9 +109,9 @@ function SignupPage() {
                   value={license} onChange={(e) => setLicense(e.target.value)} placeholder="رقم رخصة القيادة" />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="bus">رقم الأتوبيس</Label>
+                <Label htmlFor="bus">رقم الميكروباص</Label>
                 <Input id="bus" dir="ltr" maxLength={50}
-                  value={bus} onChange={(e) => setBus(e.target.value)} placeholder="رقم لوحة الأتوبيس" />
+                  value={bus} onChange={(e) => setBus(e.target.value)} placeholder="رقم لوحة الميكروباص" />
               </div>
             </>
           )}

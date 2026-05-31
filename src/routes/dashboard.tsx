@@ -343,7 +343,7 @@ function DriversTab({ drivers, onChanged }: { drivers: Array<{ id: string; full_
               <div className="space-y-1.5"><Label>الاسم</Label><Input value={fullName} onChange={(e) => setFullName(e.target.value)} /></div>
               <div className="space-y-1.5"><Label>الموبايل</Label><Input dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01xxxxxxxxx" /></div>
               <div className="space-y-1.5"><Label>رقم الرخصة</Label><Input value={license} onChange={(e) => setLicense(e.target.value)} /></div>
-              <div className="space-y-1.5"><Label>رقم الأتوبيس</Label><Input value={bus} onChange={(e) => setBus(e.target.value)} /></div>
+              <div className="space-y-1.5"><Label>رقم الميكروباص</Label><Input value={bus} onChange={(e) => setBus(e.target.value)} /></div>
             </div>
             <DialogFooter><Button onClick={onCreate} disabled={saving || !fullName || !phone}>حفظ</Button></DialogFooter>
           </DialogContent>
@@ -353,7 +353,7 @@ function DriversTab({ drivers, onChanged }: { drivers: Array<{ id: string; full_
         <Table>
           <TableHeader><TableRow>
             <TableHead>الاسم</TableHead><TableHead>الموبايل</TableHead>
-            <TableHead>الرخصة</TableHead><TableHead>الأتوبيس</TableHead>
+            <TableHead>الرخصة</TableHead><TableHead>الميكروباص</TableHead>
             <TableHead>الحالة</TableHead><TableHead></TableHead>
           </TableRow></TableHeader>
           <TableBody>
