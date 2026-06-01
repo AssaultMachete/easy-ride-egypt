@@ -14,7 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
-import { LOCATIONS, findLocation } from "@/data/ismailia";
+import { LOCATIONS, GOVERNORATES, findLocation } from "@/data/ismailia";
 import { listRides, type RideRow } from "@/lib/rides.functions";
 import { EgyptMap } from "@/components/EgyptMap";
 import { formatEGP, formatDuration, formatDateShort } from "@/lib/format";
