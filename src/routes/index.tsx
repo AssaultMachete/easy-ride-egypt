@@ -37,12 +37,19 @@ function HomePage() {
   const { data } = useQuery({ queryKey: ["rides"], queryFn: () => list() });
   const allRides = data?.rides ?? [];
 
+  const [governorate, setGovernorate] = useState<string>("");
   const [from, setFrom] = useState<string>("");
   const [to, setTo] = useState<string>("");
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [passengers, setPassengers] = useState<string>("1");
   const [searched, setSearched] = useState(false);
   const [hovered, setHovered] = useState<RideRow | null>(null);
+
+  // قائمة المدن المتاحة: داخل المحافظة المختارة، أو كل المحافظات
+  const cityOptions = useMemo(
+    () => (governorate ? LOCATIONS.filter((l) => l.governorate === governorate) : LOCATIONS),
+    [governorate],
+  );
 
   const results = useMemo(() => {
     if (!searched) return [];
