@@ -54,7 +54,9 @@ function DashboardPage() {
   const navigate = useNavigate();
   const [ready, setReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isDriver, setIsDriver] = useState(false);
   const checkRole = useServerFn(checkMyRole);
+  const myDriver = useServerFn(getMyDriver);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -62,31 +64,36 @@ function DashboardPage() {
         navigate({ to: "/login", search: { redirect: "/dashboard" } });
         return;
       }
-      checkRole().then((r) => { setIsAdmin(r.isAdmin); setReady(true); });
+      Promise.all([checkRole(), myDriver()]).then(([r, d]) => {
+        setIsAdmin(r.isAdmin);
+        setIsDriver(!!d.driver);
+        setReady(true);
+      });
     });
-  }, [navigate, checkRole]);
+  }, [navigate, checkRole, myDriver]);
 
   const handleLogout = async () => { await supabase.auth.signOut(); navigate({ to: "/login" }); };
 
   if (!ready) return <div className="container mx-auto px-4 py-16 text-center text-muted-foreground">جاري التحميل...</div>;
 
-  if (!isAdmin) {
-    return (
-      <div className="container mx-auto px-4 py-16 max-w-md">
-        <Card className="p-8 text-center space-y-4">
-          <ShieldAlert className="h-12 w-12 mx-auto text-destructive" />
-          <h1 className="text-xl font-bold">لوحة التحكم محمية</h1>
-          <p className="text-sm text-muted-foreground">
-            الوصول لهذه الصفحة مقتصر على الأدمن فقط. لو محتاج صلاحية الأدمن، لازم أدمن موجود يضيفك من قاعدة البيانات.
-          </p>
-          <Button variant="ghost" onClick={handleLogout} className="w-full">خروج</Button>
-        </Card>
-      </div>
-    );
-  }
+  if (isAdmin) return <AdminPanel onLogout={handleLogout} />;
 
-  return <AdminPanel onLogout={handleLogout} />;
+  if (isDriver) return <DriverPanel onLogout={handleLogout} />;
+
+  return (
+    <div className="container mx-auto px-4 py-16 max-w-md">
+      <Card className="p-8 text-center space-y-4">
+        <ShieldAlert className="h-12 w-12 mx-auto text-destructive" />
+        <h1 className="text-xl font-bold">لوحة التحكم محمية</h1>
+        <p className="text-sm text-muted-foreground">
+          الوصول لهذه الصفحة مقتصر على الأدمن والسواقين فقط.
+        </p>
+        <Button variant="ghost" onClick={handleLogout} className="w-full">خروج</Button>
+      </Card>
+    </div>
+  );
 }
+
 
 function AdminPanel({ onLogout }: { onLogout: () => void }) {
   const listB = useServerFn(adminListBookings);
