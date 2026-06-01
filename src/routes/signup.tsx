@@ -52,6 +52,16 @@ function SignupPage() {
       toast.error("رقم الموبايل غير صحيح");
       return;
     }
+    if (isDriver) {
+      if (!lineGov || !lineFrom || !lineTo) {
+        toast.error("لازم تحدد محافظة الخط ونقطة البداية والنهاية");
+        return;
+      }
+      if (lineFrom === lineTo) {
+        toast.error("نقطة البداية والنهاية لازم يكونوا مختلفين");
+        return;
+      }
+    }
     setLoading(true);
     const { error } = await supabase.auth.signUp({
       email,
@@ -62,7 +72,15 @@ function SignupPage() {
           full_name: fullName,
           phone,
           role: isDriver ? "driver" : "passenger",
-          ...(isDriver ? { license_number: license, bus_number: bus } : {}),
+          ...(isDriver
+            ? {
+                license_number: license,
+                bus_number: bus,
+                line_governorate: lineGov,
+                line_from: lineFrom,
+                line_to: lineTo,
+              }
+            : {}),
         },
       },
     });
