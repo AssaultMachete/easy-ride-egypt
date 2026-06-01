@@ -24,6 +24,11 @@ import {
   adminListBookings, adminListPassengers, adminListDrivers,
   adminCreateDriver, adminDeleteDriver,
 } from "@/lib/admin.functions";
+import {
+  getMyDriver, driverListRides, driverCreateRide, driverDeleteRide, driverUpdateLine,
+  type DriverRow,
+} from "@/lib/driver.functions";
+import { GOVERNORATES, locationsByGovernorate } from "@/data/egypt";
 
 export const Route = createFileRoute("/dashboard")({
   component: DashboardPage,
