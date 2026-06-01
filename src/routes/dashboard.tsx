@@ -401,3 +401,209 @@ function KPI({ icon, label, value }: { icon: React.ReactNode; label: string; val
     </Card>
   );
 }
+
+interface DriverRideRow {
+  id: string;
+  from_location: string;
+  to_location: string;
+  departure_time: string;
+  arrival_time: string;
+  duration_min: number;
+  price: number;
+  total_seats: number;
+  active: boolean;
+}
+
+function DriverPanel({ onLogout }: { onLogout: () => void }) {
+  const listRides = useServerFn(driverListRides);
+  const ridesQ = useQuery({ queryKey: ["driver-rides"], queryFn: () => listRides() });
+  const driver = ridesQ.data?.driver as DriverRow | null | undefined;
+  const rides = (ridesQ.data?.rides ?? []) as DriverRideRow[];
+
+  return (
+    <div className="container mx-auto px-4 py-8 space-y-6 max-w-4xl">
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <h1 className="text-3xl font-extrabold">لوحة السائق</h1>
+        <Button variant="ghost" onClick={onLogout}><LogOut className="h-4 w-4 ms-2" />خروج</Button>
+      </div>
+
+      <DriverLineCard driver={driver} onChanged={() => ridesQ.refetch()} />
+
+      {driver?.line_from && driver?.line_to ? (
+        <DriverRidesCard
+          driver={driver}
+          rides={rides}
+          onChanged={() => ridesQ.refetch()}
+        />
+      ) : (
+        <Card className="p-6 text-center text-muted-foreground">
+          حدّد خط السير الأول علشان تقدر تضيف رحلات.
+        </Card>
+      )}
+    </div>
+  );
+}
+
+function DriverLineCard({ driver, onChanged }: { driver: DriverRow | null | undefined; onChanged: () => void }) {
+  const update = useServerFn(driverUpdateLine);
+  const [gov, setGov] = useState(driver?.line_governorate ?? "");
+  const [from, setFrom] = useState(driver?.line_from ?? "");
+  const [to, setTo] = useState(driver?.line_to ?? "");
+  const [saving, setSaving] = useState(false);
+
+  const cities = gov ? locationsByGovernorate(gov) : [];
+
+  const onSave = async () => {
+    if (!gov || !from || !to) { toast.error("اختر المحافظة والبداية والنهاية"); return; }
+    if (from === to) { toast.error("البداية والنهاية لازم يكونوا مختلفين"); return; }
+    setSaving(true);
+    try {
+      await update({ data: { line_governorate: gov, line_from: from, line_to: to } });
+      toast.success("تم حفظ الخط");
+      onChanged();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "فشل"); }
+    finally { setSaving(false); }
+  };
+
+  return (
+    <Card className="p-4 space-y-3">
+      <h3 className="font-bold">خط السير بتاعك</h3>
+      <div className="grid sm:grid-cols-3 gap-3">
+        <div className="space-y-1.5">
+          <Label>المحافظة</Label>
+          <Select value={gov} onValueChange={(v) => { setGov(v); setFrom(""); setTo(""); }}>
+            <SelectTrigger><SelectValue placeholder="المحافظة" /></SelectTrigger>
+            <SelectContent>
+              {GOVERNORATES.map((g) => (<SelectItem key={g.name} value={g.name}>{g.name}</SelectItem>))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label>من</Label>
+          <Select value={from} onValueChange={setFrom} disabled={!gov}>
+            <SelectTrigger><SelectValue placeholder="البداية" /></SelectTrigger>
+            <SelectContent>
+              {cities.map((c) => (<SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label>إلى</Label>
+          <Select value={to} onValueChange={setTo} disabled={!gov}>
+            <SelectTrigger><SelectValue placeholder="النهاية" /></SelectTrigger>
+            <SelectContent>
+              {cities.map((c) => (<SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <Button onClick={onSave} disabled={saving}>حفظ الخط</Button>
+    </Card>
+  );
+}
+
+function DriverRidesCard({
+  driver, rides, onChanged,
+}: { driver: DriverRow; rides: DriverRideRow[]; onChanged: () => void }) {
+  const create = useServerFn(driverCreateRide);
+  const del = useServerFn(driverDeleteRide);
+
+  const [open, setOpen] = useState(false);
+  const [dir, setDir] = useState<"forward" | "back">("forward");
+  const [dep, setDep] = useState("08:00");
+  const [arr, setArr] = useState("09:00");
+  const [duration, setDuration] = useState("60");
+  const [price, setPrice] = useState("25");
+  const [seats, setSeats] = useState("14");
+  const [saving, setSaving] = useState(false);
+
+  const fromLoc = dir === "forward" ? driver.line_from! : driver.line_to!;
+  const toLoc = dir === "forward" ? driver.line_to! : driver.line_from!;
+
+  const onCreate = async () => {
+    setSaving(true);
+    try {
+      await create({
+        data: {
+          from_location: fromLoc,
+          to_location: toLoc,
+          departure_time: dep,
+          arrival_time: arr,
+          duration_min: Number(duration),
+          price: Number(price),
+          total_seats: Number(seats),
+        },
+      });
+      toast.success("تمت إضافة الرحلة");
+      setOpen(false);
+      onChanged();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "فشل"); }
+    finally { setSaving(false); }
+  };
+
+  const onDelete = async (id: string) => {
+    if (!confirm("متأكد من حذف الرحلة؟")) return;
+    try { await del({ data: { id } }); toast.success("تم الحذف"); onChanged(); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "فشل"); }
+  };
+
+  return (
+    <Card className="p-4">
+      <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+        <div>
+          <h3 className="font-bold">رحلاتي</h3>
+          <p className="text-xs text-muted-foreground">{driver.line_from} ↔ {driver.line_to} ({driver.line_governorate})</p>
+        </div>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild><Button><Plus className="h-4 w-4 ms-2" />إضافة رحلة</Button></DialogTrigger>
+          <DialogContent>
+            <DialogHeader><DialogTitle>رحلة جديدة على خطك</DialogTitle></DialogHeader>
+            <div className="space-y-3">
+              <div className="space-y-1.5">
+                <Label>الاتجاه</Label>
+                <Select value={dir} onValueChange={(v) => setDir(v as "forward" | "back")}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="forward">{driver.line_from} ← {driver.line_to}</SelectItem>
+                    <SelectItem value="back">{driver.line_to} ← {driver.line_from}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5"><Label>وقت القيام</Label><Input type="time" dir="ltr" value={dep} onChange={(e) => setDep(e.target.value)} /></div>
+                <div className="space-y-1.5"><Label>وقت الوصول</Label><Input type="time" dir="ltr" value={arr} onChange={(e) => setArr(e.target.value)} /></div>
+                <div className="space-y-1.5"><Label>المدة (دقيقة)</Label><Input type="number" min={5} value={duration} onChange={(e) => setDuration(e.target.value)} /></div>
+                <div className="space-y-1.5"><Label>السعر (ج)</Label><Input type="number" min={1} value={price} onChange={(e) => setPrice(e.target.value)} /></div>
+                <div className="space-y-1.5"><Label>عدد المقاعد</Label><Input type="number" min={1} max={14} value={seats} onChange={(e) => setSeats(e.target.value)} /></div>
+              </div>
+            </div>
+            <DialogFooter><Button onClick={onCreate} disabled={saving}>حفظ</Button></DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+      <div className="overflow-x-auto">
+        <Table>
+          <TableHeader><TableRow>
+            <TableHead>من ← إلى</TableHead><TableHead>القيام</TableHead><TableHead>الوصول</TableHead>
+            <TableHead>السعر</TableHead><TableHead>المقاعد</TableHead><TableHead></TableHead>
+          </TableRow></TableHeader>
+          <TableBody>
+            {rides.length === 0 ? (
+              <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">لا توجد رحلات</TableCell></TableRow>
+            ) : rides.map((r) => (
+              <TableRow key={r.id}>
+                <TableCell>{r.from_location} ← {r.to_location}</TableCell>
+                <TableCell dir="ltr">{r.departure_time}</TableCell>
+                <TableCell dir="ltr">{r.arrival_time}</TableCell>
+                <TableCell className="font-semibold text-primary">{formatEGP(Number(r.price))}</TableCell>
+                <TableCell>{r.total_seats}</TableCell>
+                <TableCell><Button variant="ghost" size="sm" onClick={() => onDelete(r.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </Card>
+  );
+}
+
