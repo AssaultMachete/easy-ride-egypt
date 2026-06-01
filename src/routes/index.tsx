@@ -65,9 +65,9 @@ function HomePage() {
     <div>
       <section className="bg-gradient-to-bl from-primary via-primary to-primary/80 text-primary-foreground">
         <div className="container mx-auto px-4 py-16 md:py-24 text-center">
-          <h1 className="text-4xl md:text-6xl font-extrabold mb-4">احجز رحلتك في الإسماعيلية</h1>
+          <h1 className="text-4xl md:text-6xl font-extrabold mb-4">احجز رحلتك في كل محافظات مصر</h1>
           <p className="text-lg md:text-xl text-primary-foreground/90 max-w-2xl mx-auto">
-            رحلات ميكروباص بين مدن الإسماعيلية وضواحيها — اختر مقعدك واتتبع رحلتك لحظة بلحظة.
+            رحلات ميكروباص في كل محافظات مصر وضواحيها — اختر محافظتك ومقعدك واتتبع رحلتك لحظة بلحظة.
           </p>
         </div>
       </section>
@@ -158,7 +158,7 @@ function HomePage() {
       <section id="results" className="container mx-auto px-4 py-10 md:py-14">
         {!searched ? (
           <div className="text-center">
-            <h2 className="text-2xl font-bold mb-4">خريطة الإسماعيلية</h2>
+            <h2 className="text-2xl font-bold mb-4">خريطة الرحلات</h2>
             <p className="text-muted-foreground mb-6">اختر مدينتي المغادرة والوصول لتشوف الرحلات المتاحة.</p>
             <EgyptMap from={mapFrom} to={mapTo} height="450px" />
           </div>

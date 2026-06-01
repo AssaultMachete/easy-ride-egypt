@@ -23,7 +23,7 @@ function WelcomePage() {
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-3xl text-center space-y-8">
         <div className="space-y-2">
-          <h1 className="text-3xl md:text-4xl font-extrabold">أهلاً بيك في رحلات الإسماعيلية</h1>
+          <h1 className="text-3xl md:text-4xl font-extrabold">أهلاً بيك في Smart Bus</h1>
           <p className="text-muted-foreground">اختار نوع الحساب علشان تبدأ</p>
         </div>
 
@@ -31,7 +31,7 @@ function WelcomePage() {
           <ChoiceCard
             icon={<User className="h-10 w-10" />}
             title="تسجيل كراكب"
-            desc="احجز مقعدك في رحلات الإسماعيلية وضواحيها واتتبع رحلتك."
+            desc="احجز مقعدك في رحلات محافظتك وضواحيها واتتبع رحلتك."
             to="passenger"
           />
           <ChoiceCard
