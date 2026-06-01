@@ -140,6 +140,39 @@ function SignupPage() {
                 <Input id="bus" dir="ltr" maxLength={50}
                   value={bus} onChange={(e) => setBus(e.target.value)} placeholder="رقم لوحة الميكروباص" />
               </div>
+
+              <div className="rounded-lg border bg-muted/40 p-3 space-y-3">
+                <p className="text-sm font-semibold">خط السير (مينفعش تشتغل على خط تاني)</p>
+                <div className="space-y-1.5">
+                  <Label>المحافظة</Label>
+                  <Select value={lineGov} onValueChange={(v) => { setLineGov(v); setLineFrom(""); setLineTo(""); }}>
+                    <SelectTrigger><SelectValue placeholder="اختر المحافظة" /></SelectTrigger>
+                    <SelectContent>
+                      {GOVERNORATES.map((g) => (<SelectItem key={g.name} value={g.name}>{g.name}</SelectItem>))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-1.5">
+                    <Label>من</Label>
+                    <Select value={lineFrom} onValueChange={setLineFrom} disabled={!lineGov}>
+                      <SelectTrigger><SelectValue placeholder="البداية" /></SelectTrigger>
+                      <SelectContent>
+                        {lineCities.map((c) => (<SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>إلى</Label>
+                    <Select value={lineTo} onValueChange={setLineTo} disabled={!lineGov}>
+                      <SelectTrigger><SelectValue placeholder="النهاية" /></SelectTrigger>
+                      <SelectContent>
+                        {lineCities.map((c) => (<SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </div>
             </>
           )}
           <div className="space-y-1.5">
