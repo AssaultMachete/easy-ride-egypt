@@ -31,7 +31,14 @@ function SignupPage() {
   const [password, setPassword] = useState("");
   const [license, setLicense] = useState("");
   const [bus, setBus] = useState("");
+  const [lineGov, setLineGov] = useState("");
+  const [lineFrom, setLineFrom] = useState("");
+  const [lineTo, setLineTo] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const lineCities = lineGov ? locationsByGovernorate(lineGov) : [];
+
+
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
