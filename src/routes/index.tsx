@@ -75,7 +75,7 @@ function HomePage() {
       <section className="container mx-auto px-4 -mt-10 md:-mt-12 relative z-10">
         <Card className="p-4 md:p-6 shadow-xl border-2">
           <form
-            className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end"
+            className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3 items-end"
             onSubmit={(e) => {
               e.preventDefault();
               setSearched(true);
@@ -86,11 +86,25 @@ function HomePage() {
             }}
           >
             <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">المحافظة</Label>
+              <Select
+                value={governorate}
+                onValueChange={(v) => { setGovernorate(v === "__all" ? "" : v); setFrom(""); setTo(""); }}
+              >
+                <SelectTrigger><SelectValue placeholder="كل المحافظات" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__all">كل المحافظات</SelectItem>
+                  {GOVERNORATES.map((g) => (<SelectItem key={g.name} value={g.name}>{g.name}</SelectItem>))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
               <Label className="text-xs font-semibold">من</Label>
               <Select value={from} onValueChange={setFrom}>
                 <SelectTrigger><SelectValue placeholder="اختر المدينة" /></SelectTrigger>
                 <SelectContent>
-                  {LOCATIONS.map((g) => (<SelectItem key={g.name} value={g.name}>{g.name}</SelectItem>))}
+                  {cityOptions.map((g) => (<SelectItem key={g.name} value={g.name}>{g.name}{governorate ? "" : ` — ${g.governorate}`}</SelectItem>))}
                 </SelectContent>
               </Select>
             </div>
@@ -100,10 +114,11 @@ function HomePage() {
               <Select value={to} onValueChange={setTo}>
                 <SelectTrigger><SelectValue placeholder="اختر المدينة" /></SelectTrigger>
                 <SelectContent>
-                  {LOCATIONS.map((g) => (<SelectItem key={g.name} value={g.name}>{g.name}</SelectItem>))}
+                  {cityOptions.map((g) => (<SelectItem key={g.name} value={g.name}>{g.name}{governorate ? "" : ` — ${g.governorate}`}</SelectItem>))}
                 </SelectContent>
               </Select>
             </div>
+
 
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">التاريخ</Label>
