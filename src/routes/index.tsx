@@ -14,7 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
-import { LOCATIONS, findLocation } from "@/data/ismailia";
+import { LOCATIONS, GOVERNORATES, findLocation } from "@/data/ismailia";
 import { listRides, type RideRow } from "@/lib/rides.functions";
 import { EgyptMap } from "@/components/EgyptMap";
 import { formatEGP, formatDuration, formatDateShort } from "@/lib/format";
@@ -37,12 +37,19 @@ function HomePage() {
   const { data } = useQuery({ queryKey: ["rides"], queryFn: () => list() });
   const allRides = data?.rides ?? [];
 
+  const [governorate, setGovernorate] = useState<string>("");
   const [from, setFrom] = useState<string>("");
   const [to, setTo] = useState<string>("");
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [passengers, setPassengers] = useState<string>("1");
   const [searched, setSearched] = useState(false);
   const [hovered, setHovered] = useState<RideRow | null>(null);
+
+  // قائمة المدن المتاحة: داخل المحافظة المختارة، أو كل المحافظات
+  const cityOptions = useMemo(
+    () => (governorate ? LOCATIONS.filter((l) => l.governorate === governorate) : LOCATIONS),
+    [governorate],
+  );
 
   const results = useMemo(() => {
     if (!searched) return [];
@@ -58,9 +65,9 @@ function HomePage() {
     <div>
       <section className="bg-gradient-to-bl from-primary via-primary to-primary/80 text-primary-foreground">
         <div className="container mx-auto px-4 py-16 md:py-24 text-center">
-          <h1 className="text-4xl md:text-6xl font-extrabold mb-4">احجز رحلتك في الإسماعيلية</h1>
+          <h1 className="text-4xl md:text-6xl font-extrabold mb-4">احجز رحلتك في كل محافظات مصر</h1>
           <p className="text-lg md:text-xl text-primary-foreground/90 max-w-2xl mx-auto">
-            رحلات ميكروباص بين مدن الإسماعيلية وضواحيها — اختر مقعدك واتتبع رحلتك لحظة بلحظة.
+            رحلات ميكروباص في كل محافظات مصر وضواحيها — اختر محافظتك ومقعدك واتتبع رحلتك لحظة بلحظة.
           </p>
         </div>
       </section>
@@ -68,7 +75,7 @@ function HomePage() {
       <section className="container mx-auto px-4 -mt-10 md:-mt-12 relative z-10">
         <Card className="p-4 md:p-6 shadow-xl border-2">
           <form
-            className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end"
+            className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3 items-end"
             onSubmit={(e) => {
               e.preventDefault();
               setSearched(true);
@@ -79,11 +86,25 @@ function HomePage() {
             }}
           >
             <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">المحافظة</Label>
+              <Select
+                value={governorate}
+                onValueChange={(v) => { setGovernorate(v === "__all" ? "" : v); setFrom(""); setTo(""); }}
+              >
+                <SelectTrigger><SelectValue placeholder="كل المحافظات" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__all">كل المحافظات</SelectItem>
+                  {GOVERNORATES.map((g) => (<SelectItem key={g.name} value={g.name}>{g.name}</SelectItem>))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
               <Label className="text-xs font-semibold">من</Label>
               <Select value={from} onValueChange={setFrom}>
                 <SelectTrigger><SelectValue placeholder="اختر المدينة" /></SelectTrigger>
                 <SelectContent>
-                  {LOCATIONS.map((g) => (<SelectItem key={g.name} value={g.name}>{g.name}</SelectItem>))}
+                  {cityOptions.map((g) => (<SelectItem key={g.name} value={g.name}>{g.name}{governorate ? "" : ` — ${g.governorate}`}</SelectItem>))}
                 </SelectContent>
               </Select>
             </div>
@@ -93,10 +114,11 @@ function HomePage() {
               <Select value={to} onValueChange={setTo}>
                 <SelectTrigger><SelectValue placeholder="اختر المدينة" /></SelectTrigger>
                 <SelectContent>
-                  {LOCATIONS.map((g) => (<SelectItem key={g.name} value={g.name}>{g.name}</SelectItem>))}
+                  {cityOptions.map((g) => (<SelectItem key={g.name} value={g.name}>{g.name}{governorate ? "" : ` — ${g.governorate}`}</SelectItem>))}
                 </SelectContent>
               </Select>
             </div>
+
 
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">التاريخ</Label>
@@ -136,7 +158,7 @@ function HomePage() {
       <section id="results" className="container mx-auto px-4 py-10 md:py-14">
         {!searched ? (
           <div className="text-center">
-            <h2 className="text-2xl font-bold mb-4">خريطة الإسماعيلية</h2>
+            <h2 className="text-2xl font-bold mb-4">خريطة الرحلات</h2>
             <p className="text-muted-foreground mb-6">اختر مدينتي المغادرة والوصول لتشوف الرحلات المتاحة.</p>
             <EgyptMap from={mapFrom} to={mapTo} height="450px" />
           </div>

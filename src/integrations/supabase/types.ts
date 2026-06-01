@@ -71,6 +71,9 @@ export type Database = {
           full_name: string
           id: string
           license_number: string | null
+          line_from: string | null
+          line_governorate: string | null
+          line_to: string | null
           phone: string
           photo_url: string | null
           status: string
@@ -82,6 +85,9 @@ export type Database = {
           full_name: string
           id?: string
           license_number?: string | null
+          line_from?: string | null
+          line_governorate?: string | null
+          line_to?: string | null
           phone: string
           photo_url?: string | null
           status?: string
@@ -93,6 +99,9 @@ export type Database = {
           full_name?: string
           id?: string
           license_number?: string | null
+          line_from?: string | null
+          line_governorate?: string | null
+          line_to?: string | null
           phone?: string
           photo_url?: string | null
           status?: string

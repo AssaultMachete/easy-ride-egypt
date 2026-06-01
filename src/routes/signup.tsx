@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import { GOVERNORATES, locationsByGovernorate } from "@/data/egypt";
 
 interface Search { role?: "driver" | "passenger" }
 
@@ -29,7 +31,14 @@ function SignupPage() {
   const [password, setPassword] = useState("");
   const [license, setLicense] = useState("");
   const [bus, setBus] = useState("");
+  const [lineGov, setLineGov] = useState("");
+  const [lineFrom, setLineFrom] = useState("");
+  const [lineTo, setLineTo] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const lineCities = lineGov ? locationsByGovernorate(lineGov) : [];
+
+
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -43,6 +52,16 @@ function SignupPage() {
       toast.error("رقم الموبايل غير صحيح");
       return;
     }
+    if (isDriver) {
+      if (!lineGov || !lineFrom || !lineTo) {
+        toast.error("لازم تحدد محافظة الخط ونقطة البداية والنهاية");
+        return;
+      }
+      if (lineFrom === lineTo) {
+        toast.error("نقطة البداية والنهاية لازم يكونوا مختلفين");
+        return;
+      }
+    }
     setLoading(true);
     const { error } = await supabase.auth.signUp({
       email,
@@ -53,7 +72,15 @@ function SignupPage() {
           full_name: fullName,
           phone,
           role: isDriver ? "driver" : "passenger",
-          ...(isDriver ? { license_number: license, bus_number: bus } : {}),
+          ...(isDriver
+            ? {
+                license_number: license,
+                bus_number: bus,
+                line_governorate: lineGov,
+                line_from: lineFrom,
+                line_to: lineTo,
+              }
+            : {}),
         },
       },
     });
@@ -112,6 +139,39 @@ function SignupPage() {
                 <Label htmlFor="bus">رقم الميكروباص</Label>
                 <Input id="bus" dir="ltr" maxLength={50}
                   value={bus} onChange={(e) => setBus(e.target.value)} placeholder="رقم لوحة الميكروباص" />
+              </div>
+
+              <div className="rounded-lg border bg-muted/40 p-3 space-y-3">
+                <p className="text-sm font-semibold">خط السير (مينفعش تشتغل على خط تاني)</p>
+                <div className="space-y-1.5">
+                  <Label>المحافظة</Label>
+                  <Select value={lineGov} onValueChange={(v) => { setLineGov(v); setLineFrom(""); setLineTo(""); }}>
+                    <SelectTrigger><SelectValue placeholder="اختر المحافظة" /></SelectTrigger>
+                    <SelectContent>
+                      {GOVERNORATES.map((g) => (<SelectItem key={g.name} value={g.name}>{g.name}</SelectItem>))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-1.5">
+                    <Label>من</Label>
+                    <Select value={lineFrom} onValueChange={setLineFrom} disabled={!lineGov}>
+                      <SelectTrigger><SelectValue placeholder="البداية" /></SelectTrigger>
+                      <SelectContent>
+                        {lineCities.map((c) => (<SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>إلى</Label>
+                    <Select value={lineTo} onValueChange={setLineTo} disabled={!lineGov}>
+                      <SelectTrigger><SelectValue placeholder="النهاية" /></SelectTrigger>
+                      <SelectContent>
+                        {lineCities.map((c) => (<SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
               </div>
             </>
           )}
