@@ -417,30 +417,76 @@ interface DriverRideRow {
 
 function DriverPanel({ onLogout }: { onLogout: () => void }) {
   const listRides = useServerFn(driverListRides);
+  const stats = useServerFn(driverStats);
   const ridesQ = useQuery({ queryKey: ["driver-rides"], queryFn: () => listRides() });
+  const statsQ = useQuery({ queryKey: ["driver-stats"], queryFn: () => stats() });
   const driver = ridesQ.data?.driver as DriverRow | null | undefined;
   const rides = (ridesQ.data?.rides ?? []) as DriverRideRow[];
+
+  const sBookings = (statsQ.data?.bookings ?? []) as BookingRecord[];
+  const sRevenue = statsQ.data?.revenue ?? 0;
+  const sPassengers = statsQ.data?.passengers ?? 0;
+  const sRides = statsQ.data?.ridesCount ?? 0;
+
+  const refetchAll = () => { ridesQ.refetch(); statsQ.refetch(); };
 
   return (
     <div className="container mx-auto px-4 py-8 space-y-6 max-w-4xl">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-3xl font-extrabold">لوحة السائق</h1>
-        <Button variant="ghost" onClick={onLogout}><LogOut className="h-4 w-4 ms-2" />خروج</Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={refetchAll}><RefreshCw className="h-4 w-4 ms-2" />تحديث</Button>
+          <Button variant="ghost" onClick={onLogout}><LogOut className="h-4 w-4 ms-2" />خروج</Button>
+        </div>
       </div>
 
-      <DriverLineCard driver={driver} onChanged={() => ridesQ.refetch()} />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <KPI icon={<DollarSign />} label="إجمالي إيراداتي" value={formatEGP(sRevenue)} />
+        <KPI icon={<Ticket />} label="حجوزات رحلاتي" value={String(sBookings.length)} />
+        <KPI icon={<Users />} label="عدد الركاب" value={String(sPassengers)} />
+        <KPI icon={<TrendingUp />} label="عدد رحلاتي" value={String(sRides)} />
+      </div>
+
+      <DriverLineCard driver={driver} onChanged={refetchAll} />
 
       {driver?.line_from && driver?.line_to ? (
         <DriverRidesCard
           driver={driver}
           rides={rides}
-          onChanged={() => ridesQ.refetch()}
+          onChanged={refetchAll}
         />
       ) : (
         <Card className="p-6 text-center text-muted-foreground">
           حدّد خط السير الأول علشان تقدر تضيف رحلات.
         </Card>
       )}
+
+      <Card className="p-4">
+        <h3 className="font-bold mb-4">حجوزات رحلاتي</h3>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader><TableRow>
+              <TableHead>الاسم</TableHead><TableHead>الموبايل</TableHead>
+              <TableHead>من ← إلى</TableHead><TableHead>التاريخ</TableHead>
+              <TableHead>المقاعد</TableHead><TableHead>الإجمالي</TableHead>
+            </TableRow></TableHeader>
+            <TableBody>
+              {sBookings.length === 0 ? (
+                <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">لا توجد حجوزات بعد</TableCell></TableRow>
+              ) : sBookings.map((b) => (
+                <TableRow key={b.id}>
+                  <TableCell>{b.passenger_name}</TableCell>
+                  <TableCell dir="ltr">{b.passenger_phone}</TableCell>
+                  <TableCell>{b.rides ? `${b.rides.from_location} ← ${b.rides.to_location}` : "—"}</TableCell>
+                  <TableCell>{formatDateShort(b.ride_date)}</TableCell>
+                  <TableCell>{b.seats}</TableCell>
+                  <TableCell className="font-semibold text-primary">{formatEGP(Number(b.total))}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </Card>
     </div>
   );
 }
