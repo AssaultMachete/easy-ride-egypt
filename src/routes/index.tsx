@@ -15,6 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 
 import { LOCATIONS, GOVERNORATES, findLocation } from "@/data/ismailia";
+
+const govOf = (city: string) => LOCATIONS.find((l) => l.name === city)?.governorate;
 import { listRides, type RideRow } from "@/lib/rides.functions";
 import { EgyptMap } from "@/components/EgyptMap";
 import { formatEGP, formatDuration, formatDateShort } from "@/lib/format";
