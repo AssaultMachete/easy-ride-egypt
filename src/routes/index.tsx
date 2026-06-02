@@ -15,6 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 
 import { LOCATIONS, GOVERNORATES, findLocation } from "@/data/ismailia";
+
+const govOf = (city: string) => LOCATIONS.find((l) => l.name === city)?.governorate;
 import { listRides, type RideRow } from "@/lib/rides.functions";
 import { EgyptMap } from "@/components/EgyptMap";
 import { formatEGP, formatDuration, formatDateShort } from "@/lib/format";
@@ -54,9 +56,15 @@ function HomePage() {
   const results = useMemo(() => {
     if (!searched) return [];
     return allRides.filter(
-      (r) => (!from || r.from_location === from) && (!to || r.to_location === to),
+      (r) =>
+        (!governorate ||
+          govOf(r.from_location) === governorate ||
+          govOf(r.to_location) === governorate) &&
+        (!from || r.from_location === from) &&
+        (!to || r.to_location === to),
     );
-  }, [allRides, from, to, searched]);
+  }, [allRides, governorate, from, to, searched]);
+
 
   const mapFrom = hovered ? findLocation(hovered.from_location) : findLocation(from);
   const mapTo = hovered ? findLocation(hovered.to_location) : findLocation(to);
