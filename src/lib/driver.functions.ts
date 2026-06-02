@@ -112,6 +112,36 @@ export const driverCreateRide = createServerFn({ method: "POST" })
     return { ride: row };
   });
 
+export const driverStats = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const driver = await getDriverForUser(context.supabase, context.userId);
+    if (!driver) return { driver: null, bookings: [], revenue: 0, passengers: 0, ridesCount: 0 };
+
+    const { data: rides, error: ridesErr } = await context.supabase
+      .from("rides")
+      .select("id")
+      .eq("driver_id", driver.id);
+    if (ridesErr) throw new Error(ridesErr.message);
+
+    const rideIds = (rides ?? []).map((r: { id: string }) => r.id);
+    if (rideIds.length === 0) {
+      return { driver, bookings: [], revenue: 0, passengers: 0, ridesCount: 0 };
+    }
+
+    const { data: bookings, error: bErr } = await context.supabase
+      .from("bookings")
+      .select("id, passenger_name, passenger_phone, ride_date, seats, seats_count, total, status, created_at, rides(from_location, to_location, departure_time, price)")
+      .in("ride_id", rideIds)
+      .order("created_at", { ascending: false });
+    if (bErr) throw new Error(bErr.message);
+
+    const list = bookings ?? [];
+    const revenue = list.reduce((a: number, b: { total: number }) => a + Number(b.total), 0);
+    const passengers = list.reduce((a: number, b: { seats_count: number }) => a + (b.seats_count ?? 0), 0);
+    return { driver, bookings: list, revenue, passengers, ridesCount: rideIds.length };
+  });
+
 export const driverDeleteRide = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { id: string }) => d)
