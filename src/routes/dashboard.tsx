@@ -26,7 +26,7 @@ import {
   adminCreateDriver, adminDeleteDriver,
 } from "@/lib/admin.functions";
 import {
-  getMyDriver, driverListRides, driverCreateRide, driverDeleteRide, driverUpdateLine,
+  getMyDriver, driverListRides, driverCreateRide, driverDeleteRide, driverUpdateLine, driverStats,
   type DriverRow,
 } from "@/lib/driver.functions";
 import { GOVERNORATES, locationsByGovernorate } from "@/data/egypt";
