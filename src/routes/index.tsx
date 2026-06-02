@@ -56,9 +56,15 @@ function HomePage() {
   const results = useMemo(() => {
     if (!searched) return [];
     return allRides.filter(
-      (r) => (!from || r.from_location === from) && (!to || r.to_location === to),
+      (r) =>
+        (!governorate ||
+          govOf(r.from_location) === governorate ||
+          govOf(r.to_location) === governorate) &&
+        (!from || r.from_location === from) &&
+        (!to || r.to_location === to),
     );
-  }, [allRides, from, to, searched]);
+  }, [allRides, governorate, from, to, searched]);
+
 
   const mapFrom = hovered ? findLocation(hovered.from_location) : findLocation(from);
   const mapTo = hovered ? findLocation(hovered.to_location) : findLocation(to);
