@@ -61,3 +61,22 @@ export const getMyBooking = createServerFn({ method: "GET" })
     }
     return { booking, error: null };
   });
+
+export const passengerStats = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { userId } = context;
+    const { data, error } = await supabaseAdmin
+      .from("bookings")
+      .select("id, passenger_name, passenger_phone, ride_date, seats, seats_count, total, status, created_at, rides(from_location, to_location, departure_time, price)")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+    if (error) {
+      console.error("passengerStats", error);
+      throw new Error(error.message);
+    }
+    const list = data ?? [];
+    const spent = list.reduce((a, b) => a + Number(b.total), 0);
+    const seats = list.reduce((a, b) => a + (b.seats_count ?? 0), 0);
+    return { bookings: list, spent, seats, count: list.length };
+  });
