@@ -82,15 +82,59 @@ function DashboardPage() {
 
   if (isDriver) return <DriverPanel onLogout={handleLogout} />;
 
+  return <PassengerPanel onLogout={handleLogout} />;
+}
+
+function PassengerPanel({ onLogout }: { onLogout: () => void }) {
+  const navigate = useNavigate();
+  const stats = useServerFn(passengerStats);
+  const statsQ = useQuery({ queryKey: ["passenger-stats"], queryFn: () => stats() });
+
+  const bookings = (statsQ.data?.bookings ?? []) as BookingRecord[];
+  const spent = statsQ.data?.spent ?? 0;
+  const seats = statsQ.data?.seats ?? 0;
+  const count = statsQ.data?.count ?? 0;
+
   return (
-    <div className="container mx-auto px-4 py-16 max-w-md">
-      <Card className="p-8 text-center space-y-4">
-        <ShieldAlert className="h-12 w-12 mx-auto text-destructive" />
-        <h1 className="text-xl font-bold">لوحة التحكم محمية</h1>
-        <p className="text-sm text-muted-foreground">
-          الوصول لهذه الصفحة مقتصر على الأدمن والسواقين فقط.
-        </p>
-        <Button variant="ghost" onClick={handleLogout} className="w-full">خروج</Button>
+    <div className="container mx-auto px-4 py-8 space-y-6 max-w-4xl">
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <h1 className="text-3xl font-extrabold">لوحة الراكب</h1>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => statsQ.refetch()}><RefreshCw className="h-4 w-4 ms-2" />تحديث</Button>
+          <Button onClick={() => navigate({ to: "/" })}><Plus className="h-4 w-4 ms-2" />احجز رحلة</Button>
+          <Button variant="ghost" onClick={onLogout}><LogOut className="h-4 w-4 ms-2" />خروج</Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-4">
+        <KPI icon={<Ticket />} label="عدد حجوزاتي" value={String(count)} />
+        <KPI icon={<Users />} label="عدد المقاعد" value={String(seats)} />
+        <KPI icon={<DollarSign />} label="إجمالي مصاريفي" value={formatEGP(spent)} />
+      </div>
+
+      <Card className="p-4">
+        <h3 className="font-bold mb-4">حجوزاتي</h3>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader><TableRow>
+              <TableHead>من ← إلى</TableHead><TableHead>التاريخ</TableHead>
+              <TableHead>المقاعد</TableHead><TableHead>الإجمالي</TableHead><TableHead>الحالة</TableHead>
+            </TableRow></TableHeader>
+            <TableBody>
+              {bookings.length === 0 ? (
+                <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-8">لا توجد حجوزات بعد</TableCell></TableRow>
+              ) : bookings.map((b) => (
+                <TableRow key={b.id}>
+                  <TableCell>{b.rides ? `${b.rides.from_location} ← ${b.rides.to_location}` : "—"}</TableCell>
+                  <TableCell>{formatDateShort(b.ride_date)}</TableCell>
+                  <TableCell>{b.seats}</TableCell>
+                  <TableCell className="font-semibold text-primary">{formatEGP(Number(b.total))}</TableCell>
+                  <TableCell>{b.status}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       </Card>
     </div>
   );
