@@ -29,6 +29,7 @@ import {
   getMyDriver, driverListRides, driverCreateRide, driverDeleteRide, driverUpdateLine, driverStats,
   type DriverRow,
 } from "@/lib/driver.functions";
+import { passengerStats } from "@/lib/bookings.functions";
 import { GOVERNORATES, locationsByGovernorate } from "@/data/egypt";
 
 export const Route = createFileRoute("/dashboard")({
