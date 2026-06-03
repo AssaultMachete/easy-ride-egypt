@@ -7,7 +7,7 @@ import {
   LineChart, Line, PieChart, Pie, Cell, Legend, CartesianGrid,
 } from "recharts";
 import * as XLSX from "xlsx";
-import { DollarSign, Ticket, Users, TrendingUp, RefreshCw, Download, LogOut, Search, Plus, Trash2, ShieldAlert } from "lucide-react";
+import { DollarSign, Ticket, Users, TrendingUp, RefreshCw, Download, LogOut, Search, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Card } from "@/components/ui/card";
