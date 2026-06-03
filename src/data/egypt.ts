@@ -171,6 +171,171 @@ export const LOCATIONS: Location[] = [
   { name: "الخارجة", lat: 25.4514, lng: 30.5467, governorate: "الوادي الجديد" },
   { name: "الداخلة", lat: 25.6920, lng: 28.9530, governorate: "الوادي الجديد" },
   { name: "الفرافرة", lat: 27.0580, lng: 27.9700, governorate: "الوادي الجديد" },
+
+  // ===== ضواحي ومناطق إضافية =====
+  // القاهرة
+  { name: "الزمالك", lat: 30.0610, lng: 31.2197, governorate: "القاهرة" },
+  { name: "المقطم", lat: 29.9890, lng: 31.3030, governorate: "القاهرة" },
+  { name: "عين شمس", lat: 30.1310, lng: 31.3270, governorate: "القاهرة" },
+  { name: "المطرية", lat: 30.1230, lng: 31.3110, governorate: "القاهرة" },
+  { name: "شبرا", lat: 30.0750, lng: 31.2440, governorate: "القاهرة" },
+  { name: "السيدة زينب", lat: 30.0290, lng: 31.2360, governorate: "القاهرة" },
+  { name: "العباسية", lat: 30.0700, lng: 31.2820, governorate: "القاهرة" },
+  { name: "الزيتون", lat: 30.1110, lng: 31.3070, governorate: "القاهرة" },
+  { name: "البساتين", lat: 29.9810, lng: 31.2790, governorate: "القاهرة" },
+  { name: "الرحاب", lat: 30.0590, lng: 31.4910, governorate: "القاهرة" },
+  { name: "مدينتي", lat: 30.1010, lng: 31.6190, governorate: "القاهرة" },
+  { name: "العاصمة الإدارية", lat: 30.0080, lng: 31.7460, governorate: "القاهرة" },
+
+  // الجيزة
+  { name: "الدقي", lat: 30.0380, lng: 31.2120, governorate: "الجيزة" },
+  { name: "المهندسين", lat: 30.0610, lng: 31.2010, governorate: "الجيزة" },
+  { name: "العجوزة", lat: 30.0560, lng: 31.2050, governorate: "الجيزة" },
+  { name: "فيصل", lat: 29.9920, lng: 31.1560, governorate: "الجيزة" },
+  { name: "بولاق الدكرور", lat: 30.0340, lng: 31.1980, governorate: "الجيزة" },
+  { name: "العياط", lat: 29.6160, lng: 31.2540, governorate: "الجيزة" },
+  { name: "الصف", lat: 29.5710, lng: 31.2840, governorate: "الجيزة" },
+  { name: "حدائق أكتوبر", lat: 29.9510, lng: 30.9590, governorate: "الجيزة" },
+
+  // القليوبية
+  { name: "طوخ", lat: 30.3520, lng: 31.2010, governorate: "القليوبية" },
+  { name: "كفر شكر", lat: 30.5560, lng: 31.2540, governorate: "القليوبية" },
+  { name: "الخانكة", lat: 30.2080, lng: 31.3650, governorate: "القليوبية" },
+  { name: "العبور", lat: 30.2280, lng: 31.4700, governorate: "القليوبية" },
+  { name: "شبين القناطر", lat: 30.3060, lng: 31.3270, governorate: "القليوبية" },
+
+  // الإسكندرية
+  { name: "العجمي", lat: 31.0930, lng: 29.7670, governorate: "الإسكندرية" },
+  { name: "سيدي بشر", lat: 31.2580, lng: 29.9970, governorate: "الإسكندرية" },
+  { name: "محرم بك", lat: 31.1900, lng: 29.9090, governorate: "الإسكندرية" },
+  { name: "العصافرة", lat: 31.2670, lng: 30.0030, governorate: "الإسكندرية" },
+  { name: "ميامي", lat: 31.2730, lng: 30.0080, governorate: "الإسكندرية" },
+  { name: "اللبان", lat: 31.1950, lng: 29.8830, governorate: "الإسكندرية" },
+
+  // البحيرة
+  { name: "أبو حمص", lat: 31.0930, lng: 30.3120, governorate: "البحيرة" },
+  { name: "كوم حمادة", lat: 30.7620, lng: 30.6970, governorate: "البحيرة" },
+  { name: "الدلنجات", lat: 30.8200, lng: 30.5390, governorate: "البحيرة" },
+  { name: "حوش عيسى", lat: 30.9020, lng: 30.2890, governorate: "البحيرة" },
+  { name: "أبو المطامير", lat: 30.9290, lng: 30.1750, governorate: "البحيرة" },
+
+  // الغربية
+  { name: "سمنود", lat: 30.9590, lng: 31.2480, governorate: "الغربية" },
+  { name: "بسيون", lat: 30.9380, lng: 30.9410, governorate: "الغربية" },
+  { name: "قطور", lat: 30.9780, lng: 30.9560, governorate: "الغربية" },
+  { name: "السنطة", lat: 30.7910, lng: 31.1370, governorate: "الغربية" },
+
+  // المنوفية
+  { name: "تلا", lat: 30.6790, lng: 30.9430, governorate: "المنوفية" },
+  { name: "بركة السبع", lat: 30.6450, lng: 31.0860, governorate: "المنوفية" },
+  { name: "قويسنا", lat: 30.5630, lng: 31.1550, governorate: "المنوفية" },
+  { name: "الباجور", lat: 30.4310, lng: 31.0330, governorate: "المنوفية" },
+
+  // كفر الشيخ
+  { name: "فوه", lat: 31.2050, lng: 30.5510, governorate: "كفر الشيخ" },
+  { name: "مطوبس", lat: 31.2390, lng: 30.5670, governorate: "كفر الشيخ" },
+  { name: "سيدي سالم", lat: 31.2660, lng: 30.7900, governorate: "كفر الشيخ" },
+  { name: "الحامول", lat: 31.3160, lng: 31.1640, governorate: "كفر الشيخ" },
+  { name: "بيلا", lat: 31.2200, lng: 31.2050, governorate: "كفر الشيخ" },
+
+  // الدقهلية
+  { name: "أجا", lat: 30.9430, lng: 31.2920, governorate: "الدقهلية" },
+  { name: "السنبلاوين", lat: 30.8800, lng: 31.4570, governorate: "الدقهلية" },
+  { name: "منية النصر", lat: 31.0860, lng: 31.6010, governorate: "الدقهلية" },
+  { name: "دكرنس", lat: 31.0930, lng: 31.5950, governorate: "الدقهلية" },
+  { name: "شربين", lat: 31.1880, lng: 31.5260, governorate: "الدقهلية" },
+  { name: "المطرية (دمياط)", lat: 31.1780, lng: 31.8470, governorate: "الدقهلية" },
+
+  // دمياط
+  { name: "كفر سعد", lat: 31.3640, lng: 31.6580, governorate: "دمياط" },
+  { name: "رأس البر", lat: 31.5060, lng: 31.8390, governorate: "دمياط" },
+  { name: "الزرقا", lat: 31.3970, lng: 31.6010, governorate: "دمياط" },
+
+  // الشرقية
+  { name: "منيا القمح", lat: 30.4670, lng: 31.4540, governorate: "الشرقية" },
+  { name: "ههيا", lat: 30.6660, lng: 31.5910, governorate: "الشرقية" },
+  { name: "أبو كبير", lat: 30.7290, lng: 31.6700, governorate: "الشرقية" },
+  { name: "فاقوس", lat: 30.7280, lng: 31.7980, governorate: "الشرقية" },
+  { name: "ديرب نجم", lat: 30.7990, lng: 31.5510, governorate: "الشرقية" },
+  { name: "كفر صقر", lat: 30.7910, lng: 31.6230, governorate: "الشرقية" },
+
+  // بورسعيد
+  { name: "حي الزهور", lat: 31.2400, lng: 32.2840, governorate: "بورسعيد" },
+  { name: "حي الضواحي", lat: 31.2210, lng: 32.2700, governorate: "بورسعيد" },
+
+  // الإسماعيلية
+  { name: "أبو سلطان", lat: 30.4380, lng: 32.3260, governorate: "الإسماعيلية" },
+  { name: "سرابيوم", lat: 30.4250, lng: 32.3260, governorate: "الإسماعيلية" },
+
+  // السويس
+  { name: "الأربعين", lat: 29.9740, lng: 32.5460, governorate: "السويس" },
+  { name: "فيصل (السويس)", lat: 29.9810, lng: 32.5290, governorate: "السويس" },
+
+  // شمال سيناء
+  { name: "الحسنة", lat: 30.4810, lng: 33.7960, governorate: "شمال سيناء" },
+  { name: "رفح", lat: 31.2870, lng: 34.2540, governorate: "شمال سيناء" },
+
+  // جنوب سيناء
+  { name: "أبو رديس", lat: 28.8870, lng: 33.1850, governorate: "جنوب سيناء" },
+  { name: "رأس سدر", lat: 29.5890, lng: 32.7170, governorate: "جنوب سيناء" },
+  { name: "سانت كاترين", lat: 28.5560, lng: 33.9750, governorate: "جنوب سيناء" },
+
+  // البحر الأحمر
+  { name: "مرسى علم", lat: 25.0680, lng: 34.8900, governorate: "البحر الأحمر" },
+  { name: "الجونة", lat: 27.3940, lng: 33.6780, governorate: "البحر الأحمر" },
+  { name: "حلايب", lat: 22.2200, lng: 36.6330, governorate: "البحر الأحمر" },
+
+  // مطروح
+  { name: "الضبعة", lat: 31.0290, lng: 28.4380, governorate: "مطروح" },
+  { name: "الحمام", lat: 30.8230, lng: 29.2510, governorate: "مطروح" },
+  { name: "النجيلة", lat: 31.0490, lng: 27.6520, governorate: "مطروح" },
+
+  // الفيوم
+  { name: "طامية", lat: 29.4830, lng: 30.9650, governorate: "الفيوم" },
+  { name: "يوسف الصديق", lat: 29.2070, lng: 30.6700, governorate: "الفيوم" },
+
+  // بني سويف
+  { name: "الفشن", lat: 28.8160, lng: 30.8870, governorate: "بني سويف" },
+  { name: "ناصر", lat: 28.9750, lng: 30.8590, governorate: "بني سويف" },
+  { name: "سمسطا", lat: 28.6940, lng: 30.7150, governorate: "بني سويف" },
+
+  // المنيا
+  { name: "سمالوط", lat: 28.3120, lng: 30.7100, governorate: "المنيا" },
+  { name: "مطاي", lat: 28.4290, lng: 30.7740, governorate: "المنيا" },
+  { name: "أبو قرقاص", lat: 27.9300, lng: 30.8350, governorate: "المنيا" },
+  { name: "دير مواس", lat: 27.6420, lng: 30.8470, governorate: "المنيا" },
+
+  // أسيوط
+  { name: "منفلوط", lat: 27.3110, lng: 30.9710, governorate: "أسيوط" },
+  { name: "أبو تيج", lat: 27.0470, lng: 31.3170, governorate: "أسيوط" },
+  { name: "ساحل سليم", lat: 27.0470, lng: 31.3170, governorate: "أسيوط" },
+  { name: "البداري", lat: 26.9930, lng: 31.4150, governorate: "أسيوط" },
+
+  // سوهاج
+  { name: "البلينا", lat: 26.2360, lng: 32.0010, governorate: "سوهاج" },
+  { name: "المراغة", lat: 26.6900, lng: 31.6010, governorate: "سوهاج" },
+  { name: "جهينة", lat: 26.6710, lng: 31.4910, governorate: "سوهاج" },
+  { name: "ساقلتة", lat: 26.5530, lng: 31.5560, governorate: "سوهاج" },
+
+  // قنا
+  { name: "أبو تشت", lat: 26.1230, lng: 32.1490, governorate: "قنا" },
+  { name: "فرشوط", lat: 26.0510, lng: 32.1610, governorate: "قنا" },
+  { name: "نقادة", lat: 25.9170, lng: 32.7170, governorate: "قنا" },
+  { name: "أبنوب (قنا)", lat: 26.0710, lng: 32.5860, governorate: "قنا" },
+
+  // الأقصر
+  { name: "الزينية", lat: 25.7860, lng: 32.6520, governorate: "الأقصر" },
+  { name: "البياضية", lat: 25.6440, lng: 32.6230, governorate: "الأقصر" },
+  { name: "القرنة", lat: 25.7290, lng: 32.6090, governorate: "الأقصر" },
+
+  // أسوان
+  { name: "دراو", lat: 24.4060, lng: 32.9290, governorate: "أسوان" },
+  { name: "نصر النوبة", lat: 23.9690, lng: 32.8780, governorate: "أسوان" },
+  { name: "أبو سمبل", lat: 22.3370, lng: 31.6260, governorate: "أسوان" },
+
+  // الوادي الجديد
+  { name: "باريس", lat: 24.6700, lng: 30.6010, governorate: "الوادي الجديد" },
+  { name: "بلاط", lat: 25.5650, lng: 29.2650, governorate: "الوادي الجديد" },
 ];
 
 export const GOVERNORATES: Governorate[] = (() => {
