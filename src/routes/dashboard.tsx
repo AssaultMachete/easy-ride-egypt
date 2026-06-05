@@ -145,7 +145,7 @@ function PassengerPanel({ onLogout, userId }: { onLogout: () => void; userId: st
 }
 
 
-function AdminPanel({ onLogout }: { onLogout: () => void }) {
+function AdminPanel({ onLogout, userId }: { onLogout: () => void; userId: string }) {
   const listB = useServerFn(adminListBookings);
   const listP = useServerFn(adminListPassengers);
   const listD = useServerFn(adminListDrivers);
