@@ -229,6 +229,7 @@ function AdminPanel({ onLogout, userId }: { onLogout: () => void; userId: string
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-3xl font-extrabold">لوحة التحكم</h1>
         <div className="flex gap-2">
+          {userId && <NotificationBell userId={userId} />}
           <Button variant="outline" onClick={() => { bookingsQ.refetch(); passengersQ.refetch(); driversQ.refetch(); }}>
             <RefreshCw className="h-4 w-4 ms-2" /> تحديث
           </Button>
