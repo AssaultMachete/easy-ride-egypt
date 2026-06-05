@@ -103,6 +103,7 @@ function PassengerPanel({ onLogout, userId }: { onLogout: () => void; userId: st
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-3xl font-extrabold">لوحة الراكب</h1>
         <div className="flex gap-2">
+          {userId && <NotificationBell userId={userId} />}
           <Button variant="outline" onClick={() => statsQ.refetch()}><RefreshCw className="h-4 w-4 ms-2" />تحديث</Button>
           <Button onClick={() => navigate({ to: "/" })}><Plus className="h-4 w-4 ms-2" />احجز رحلة</Button>
           <Button variant="ghost" onClick={onLogout}><LogOut className="h-4 w-4 ms-2" />خروج</Button>
