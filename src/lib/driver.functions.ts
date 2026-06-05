@@ -1,6 +1,35 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
+export interface DriverProfile {
+  id: string;
+  full_name: string;
+  phone: string;
+  bus_number: string | null;
+  line_governorate: string | null;
+  line_from: string | null;
+  line_to: string | null;
+  status: string;
+  photo_url: string | null;
+}
+
+// Public-safe driver profile any passenger can view (excludes license number)
+export const getDriverProfile = createServerFn({ method: "GET" })
+  .inputValidator((d: { id: string }) => d)
+  .handler(async ({ data }) => {
+    const { data: row, error } = await supabaseAdmin
+      .from("drivers")
+      .select("id, full_name, phone, bus_number, line_governorate, line_from, line_to, status, photo_url")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (error) {
+      console.error("getDriverProfile", error);
+      return { driver: null as DriverProfile | null, error: error.message };
+    }
+    return { driver: (row as DriverProfile | null), error: null };
+  });
 
 export interface DriverRow {
   id: string;

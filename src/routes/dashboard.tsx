@@ -30,6 +30,7 @@ import {
   type DriverRow,
 } from "@/lib/driver.functions";
 import { passengerStats } from "@/lib/bookings.functions";
+import { NotificationBell } from "@/components/NotificationBell";
 import { GOVERNORATES, locationsByGovernorate } from "@/data/egypt";
 
 export const Route = createFileRoute("/dashboard")({
@@ -57,6 +58,7 @@ function DashboardPage() {
   const [ready, setReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isDriver, setIsDriver] = useState(false);
+  const [userId, setUserId] = useState<string>("");
   const checkRole = useServerFn(checkMyRole);
   const myDriver = useServerFn(getMyDriver);
 
@@ -66,6 +68,7 @@ function DashboardPage() {
         navigate({ to: "/login", search: { redirect: "/dashboard" } });
         return;
       }
+      setUserId(data.session.user.id);
       Promise.all([checkRole(), myDriver()]).then(([r, d]) => {
         setIsAdmin(r.isAdmin);
         setIsDriver(!!d.driver);
@@ -78,14 +81,14 @@ function DashboardPage() {
 
   if (!ready) return <div className="container mx-auto px-4 py-16 text-center text-muted-foreground">جاري التحميل...</div>;
 
-  if (isAdmin) return <AdminPanel onLogout={handleLogout} />;
+  if (isAdmin) return <AdminPanel onLogout={handleLogout} userId={userId} />;
 
-  if (isDriver) return <DriverPanel onLogout={handleLogout} />;
+  if (isDriver) return <DriverPanel onLogout={handleLogout} userId={userId} />;
 
-  return <PassengerPanel onLogout={handleLogout} />;
+  return <PassengerPanel onLogout={handleLogout} userId={userId} />;
 }
 
-function PassengerPanel({ onLogout }: { onLogout: () => void }) {
+function PassengerPanel({ onLogout, userId }: { onLogout: () => void; userId: string }) {
   const navigate = useNavigate();
   const stats = useServerFn(passengerStats);
   const statsQ = useQuery({ queryKey: ["passenger-stats"], queryFn: () => stats() });
@@ -100,6 +103,7 @@ function PassengerPanel({ onLogout }: { onLogout: () => void }) {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-3xl font-extrabold">لوحة الراكب</h1>
         <div className="flex gap-2">
+          {userId && <NotificationBell userId={userId} />}
           <Button variant="outline" onClick={() => statsQ.refetch()}><RefreshCw className="h-4 w-4 ms-2" />تحديث</Button>
           <Button onClick={() => navigate({ to: "/" })}><Plus className="h-4 w-4 ms-2" />احجز رحلة</Button>
           <Button variant="ghost" onClick={onLogout}><LogOut className="h-4 w-4 ms-2" />خروج</Button>
@@ -141,7 +145,7 @@ function PassengerPanel({ onLogout }: { onLogout: () => void }) {
 }
 
 
-function AdminPanel({ onLogout }: { onLogout: () => void }) {
+function AdminPanel({ onLogout, userId }: { onLogout: () => void; userId: string }) {
   const listB = useServerFn(adminListBookings);
   const listP = useServerFn(adminListPassengers);
   const listD = useServerFn(adminListDrivers);
@@ -225,6 +229,7 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-3xl font-extrabold">لوحة التحكم</h1>
         <div className="flex gap-2">
+          {userId && <NotificationBell userId={userId} />}
           <Button variant="outline" onClick={() => { bookingsQ.refetch(); passengersQ.refetch(); driversQ.refetch(); }}>
             <RefreshCw className="h-4 w-4 ms-2" /> تحديث
           </Button>
@@ -460,7 +465,7 @@ interface DriverRideRow {
   active: boolean;
 }
 
-function DriverPanel({ onLogout }: { onLogout: () => void }) {
+function DriverPanel({ onLogout, userId }: { onLogout: () => void; userId: string }) {
   const listRides = useServerFn(driverListRides);
   const stats = useServerFn(driverStats);
   const ridesQ = useQuery({ queryKey: ["driver-rides"], queryFn: () => listRides() });
@@ -480,6 +485,7 @@ function DriverPanel({ onLogout }: { onLogout: () => void }) {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-3xl font-extrabold">لوحة السائق</h1>
         <div className="flex gap-2">
+          {userId && <NotificationBell userId={userId} />}
           <Button variant="outline" onClick={refetchAll}><RefreshCw className="h-4 w-4 ms-2" />تحديث</Button>
           <Button variant="ghost" onClick={onLogout}><LogOut className="h-4 w-4 ms-2" />خروج</Button>
         </div>

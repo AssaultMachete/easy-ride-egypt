@@ -14,6 +14,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 
 import { findLocation } from "@/data/ismailia";
 import { SeatGrid } from "@/components/SeatGrid";
+import { DriverProfileCard } from "@/components/DriverProfileCard";
 import { EgyptMap } from "@/components/EgyptMap";
 import { formatEGP, formatDateShort, formatDuration } from "@/lib/format";
 import { getRide, type RideRow } from "@/lib/rides.functions";
@@ -169,7 +170,7 @@ function BookingPage() {
           </Card>
         </div>
 
-        <aside className="lg:col-span-1">
+        <aside className="lg:col-span-1 space-y-6">
           <Card className="p-6 sticky top-20 space-y-4">
             <h3 className="text-lg font-bold border-b pb-2">ملخص الحجز</h3>
             <Row label="المسار" value={`${ride.from_location} ← ${ride.to_location}`} />
@@ -186,6 +187,7 @@ function BookingPage() {
               <EgyptMap from={findLocation(ride.from_location)} to={findLocation(ride.to_location)} height="200px" />
             </div>
           </Card>
+          <DriverProfileCard driverId={ride.driver_id} />
         </aside>
       </div>
     </div>
