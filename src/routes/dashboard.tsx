@@ -465,7 +465,7 @@ interface DriverRideRow {
   active: boolean;
 }
 
-function DriverPanel({ onLogout }: { onLogout: () => void }) {
+function DriverPanel({ onLogout, userId }: { onLogout: () => void; userId: string }) {
   const listRides = useServerFn(driverListRides);
   const stats = useServerFn(driverStats);
   const ridesQ = useQuery({ queryKey: ["driver-rides"], queryFn: () => listRides() });
