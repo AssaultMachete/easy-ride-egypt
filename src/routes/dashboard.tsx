@@ -30,6 +30,7 @@ import {
   type DriverRow,
 } from "@/lib/driver.functions";
 import { passengerStats } from "@/lib/bookings.functions";
+import { NotificationBell } from "@/components/NotificationBell";
 import { GOVERNORATES, locationsByGovernorate } from "@/data/egypt";
 
 export const Route = createFileRoute("/dashboard")({
