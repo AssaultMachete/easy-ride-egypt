@@ -18,7 +18,7 @@ export const createBooking = createServerFn({ method: "POST" })
     const { userId } = context;
     const { data: ride, error: rerr } = await supabaseAdmin
       .from("rides")
-      .select("id, price, from_location, to_location, departure_time, arrival_time, duration_min")
+      .select("id, price, from_location, to_location, departure_time, arrival_time, duration_min, driver_id")
       .eq("id", data.rideId)
       .maybeSingle();
     if (rerr || !ride) throw new Error("الرحلة غير موجودة");
@@ -41,6 +41,49 @@ export const createBooking = createServerFn({ method: "POST" })
       console.error("createBooking", error);
       throw new Error(`فشل حفظ الحجز: ${error.message}`);
     }
+
+    // Notifications: one for the passenger, one for the driver
+    const route = `${ride.from_location} ← ${ride.to_location}`;
+    const seatsStr = data.seats.sort((a, b) => a - b).join(", ");
+    const notifs: Array<{
+      user_id: string;
+      type: string;
+      title: string;
+      body: string;
+      booking_id: string;
+      ride_id: string;
+    }> = [
+      {
+        user_id: userId,
+        type: "booking_confirmed",
+        title: "تم تأكيد حجزك",
+        body: `حجزك على رحلة ${route} بتاريخ ${data.date} (مقاعد: ${seatsStr}) تم بنجاح.`,
+        booking_id: booking.id,
+        ride_id: ride.id,
+      },
+    ];
+
+    if (ride.driver_id) {
+      const { data: driver } = await supabaseAdmin
+        .from("drivers")
+        .select("user_id")
+        .eq("id", ride.driver_id)
+        .maybeSingle();
+      if (driver?.user_id) {
+        notifs.push({
+          user_id: driver.user_id,
+          type: "new_booking",
+          title: "حجز جديد على رحلتك",
+          body: `${data.passengerName} (${data.passengerPhone}) حجز ${data.seats.length} مقعد على رحلة ${route} بتاريخ ${data.date}.`,
+          booking_id: booking.id,
+          ride_id: ride.id,
+        });
+      }
+    }
+
+    const { error: nerr } = await supabaseAdmin.from("notifications").insert(notifs);
+    if (nerr) console.error("createBooking notifications", nerr);
+
     return { booking, ride };
   });
 
