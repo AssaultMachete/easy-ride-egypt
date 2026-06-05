@@ -58,6 +58,7 @@ function DashboardPage() {
   const [ready, setReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isDriver, setIsDriver] = useState(false);
+  const [userId, setUserId] = useState<string>("");
   const checkRole = useServerFn(checkMyRole);
   const myDriver = useServerFn(getMyDriver);
 
@@ -67,6 +68,7 @@ function DashboardPage() {
         navigate({ to: "/login", search: { redirect: "/dashboard" } });
         return;
       }
+      setUserId(data.session.user.id);
       Promise.all([checkRole(), myDriver()]).then(([r, d]) => {
         setIsAdmin(r.isAdmin);
         setIsDriver(!!d.driver);
@@ -79,14 +81,14 @@ function DashboardPage() {
 
   if (!ready) return <div className="container mx-auto px-4 py-16 text-center text-muted-foreground">جاري التحميل...</div>;
 
-  if (isAdmin) return <AdminPanel onLogout={handleLogout} />;
+  if (isAdmin) return <AdminPanel onLogout={handleLogout} userId={userId} />;
 
-  if (isDriver) return <DriverPanel onLogout={handleLogout} />;
+  if (isDriver) return <DriverPanel onLogout={handleLogout} userId={userId} />;
 
-  return <PassengerPanel onLogout={handleLogout} />;
+  return <PassengerPanel onLogout={handleLogout} userId={userId} />;
 }
 
-function PassengerPanel({ onLogout }: { onLogout: () => void }) {
+function PassengerPanel({ onLogout, userId }: { onLogout: () => void; userId: string }) {
   const navigate = useNavigate();
   const stats = useServerFn(passengerStats);
   const statsQ = useQuery({ queryKey: ["passenger-stats"], queryFn: () => stats() });
