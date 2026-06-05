@@ -14,6 +14,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 
 import { findLocation } from "@/data/ismailia";
 import { SeatGrid } from "@/components/SeatGrid";
+import { DriverProfileCard } from "@/components/DriverProfileCard";
 import { EgyptMap } from "@/components/EgyptMap";
 import { formatEGP, formatDateShort, formatDuration } from "@/lib/format";
 import { getRide, type RideRow } from "@/lib/rides.functions";
