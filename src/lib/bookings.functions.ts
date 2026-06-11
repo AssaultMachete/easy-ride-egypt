@@ -48,6 +48,7 @@ export const createBooking = createServerFn({ method: "POST" })
     // Notifications: one for the passenger, one for the driver
     const route = `${ride.from_location} ← ${ride.to_location}`;
     const seatsStr = data.seats.sort((a, b) => a - b).join(", ");
+    const payLabel = data.paymentMethod === "online" ? "دفع أونلاين (مدفوع)" : "دفع كاش عند الصعود";
     const notifs: Array<{
       user_id: string;
       type: string;
