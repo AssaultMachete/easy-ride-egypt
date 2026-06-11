@@ -9,6 +9,7 @@ const BookingSchema = z.object({
   passengerName: z.string().trim().min(2).max(100),
   passengerPhone: z.string().regex(/^01[0125]\d{8}$/, "رقم موبايل غير صحيح"),
   seats: z.array(z.number().int().min(1).max(60)).min(1).max(10),
+  paymentMethod: z.enum(["online", "offline"]).default("offline"),
 });
 
 export const createBooking = createServerFn({ method: "POST" })
