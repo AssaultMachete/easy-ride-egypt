@@ -9,6 +9,7 @@ const BookingSchema = z.object({
   passengerName: z.string().trim().min(2).max(100),
   passengerPhone: z.string().regex(/^01[0125]\d{8}$/, "رقم موبايل غير صحيح"),
   seats: z.array(z.number().int().min(1).max(60)).min(1).max(10),
+  paymentMethod: z.enum(["online", "offline"]).default("offline"),
 });
 
 export const createBooking = createServerFn({ method: "POST" })
@@ -34,6 +35,8 @@ export const createBooking = createServerFn({ method: "POST" })
         seats: data.seats.sort((a, b) => a - b).join(","),
         seats_count: data.seats.length,
         total,
+        payment_method: data.paymentMethod,
+        payment_status: data.paymentMethod === "online" ? "paid" : "pending",
       })
       .select()
       .single();
@@ -45,6 +48,7 @@ export const createBooking = createServerFn({ method: "POST" })
     // Notifications: one for the passenger, one for the driver
     const route = `${ride.from_location} ← ${ride.to_location}`;
     const seatsStr = data.seats.sort((a, b) => a - b).join(", ");
+    const payLabel = data.paymentMethod === "online" ? "دفع أونلاين (مدفوع)" : "دفع كاش عند الصعود";
     const notifs: Array<{
       user_id: string;
       type: string;
@@ -57,7 +61,7 @@ export const createBooking = createServerFn({ method: "POST" })
         user_id: userId,
         type: "booking_confirmed",
         title: "تم تأكيد حجزك",
-        body: `حجزك على رحلة ${route} بتاريخ ${data.date} (مقاعد: ${seatsStr}) تم بنجاح.`,
+        body: `حجزك على رحلة ${route} بتاريخ ${data.date} (مقاعد: ${seatsStr}) تم بنجاح. طريقة الدفع: ${payLabel}.`,
         booking_id: booking.id,
         ride_id: ride.id,
       },
@@ -74,7 +78,7 @@ export const createBooking = createServerFn({ method: "POST" })
           user_id: driver.user_id,
           type: "new_booking",
           title: "حجز جديد على رحلتك",
-          body: `${data.passengerName} (${data.passengerPhone}) حجز ${data.seats.length} مقعد على رحلة ${route} بتاريخ ${data.date}.`,
+          body: `${data.passengerName} (${data.passengerPhone}) حجز ${data.seats.length} مقعد على رحلة ${route} بتاريخ ${data.date}. طريقة الدفع: ${payLabel}.`,
           booking_id: booking.id,
           ride_id: ride.id,
         });
@@ -111,7 +115,7 @@ export const passengerStats = createServerFn({ method: "GET" })
     const { userId } = context;
     const { data, error } = await supabaseAdmin
       .from("bookings")
-      .select("id, passenger_name, passenger_phone, ride_date, seats, seats_count, total, status, created_at, rides(from_location, to_location, departure_time, price)")
+      .select("id, passenger_name, passenger_phone, ride_date, seats, seats_count, total, status, payment_method, payment_status, created_at, rides(from_location, to_location, departure_time, price)")
       .eq("user_id", userId)
       .order("created_at", { ascending: false });
     if (error) {

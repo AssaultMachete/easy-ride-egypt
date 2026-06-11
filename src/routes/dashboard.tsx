@@ -41,7 +41,7 @@ const COLORS = ["#1E40AF", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#06B6D4"
 
 interface BookingRecord {
   id: string;
-  user_id: string | null;
+  user_id?: string | null;
   ride_date: string;
   passenger_name: string;
   passenger_phone: string;
@@ -49,6 +49,8 @@ interface BookingRecord {
   seats_count: number;
   total: number;
   status: string;
+  payment_method?: string;
+  payment_status?: string;
   created_at: string;
   rides: { from_location: string; to_location: string; departure_time: string; price: number } | null;
 }
@@ -122,17 +124,18 @@ function PassengerPanel({ onLogout, userId }: { onLogout: () => void; userId: st
           <Table>
             <TableHeader><TableRow>
               <TableHead>من ← إلى</TableHead><TableHead>التاريخ</TableHead>
-              <TableHead>المقاعد</TableHead><TableHead>الإجمالي</TableHead><TableHead>الحالة</TableHead>
+              <TableHead>المقاعد</TableHead><TableHead>الإجمالي</TableHead><TableHead>الدفع</TableHead><TableHead>الحالة</TableHead>
             </TableRow></TableHeader>
             <TableBody>
               {bookings.length === 0 ? (
-                <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-8">لا توجد حجوزات بعد</TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">لا توجد حجوزات بعد</TableCell></TableRow>
               ) : bookings.map((b) => (
                 <TableRow key={b.id}>
                   <TableCell>{b.rides ? `${b.rides.from_location} ← ${b.rides.to_location}` : "—"}</TableCell>
                   <TableCell>{formatDateShort(b.ride_date)}</TableCell>
                   <TableCell>{b.seats}</TableCell>
                   <TableCell className="font-semibold text-primary">{formatEGP(Number(b.total))}</TableCell>
+                  <TableCell><PaymentBadge method={b.payment_method} status={b.payment_status} /></TableCell>
                   <TableCell>{b.status}</TableCell>
                 </TableRow>
               ))}
@@ -311,11 +314,11 @@ function AdminPanel({ onLogout, userId }: { onLogout: () => void; userId: string
                 <TableHeader><TableRow>
                   <TableHead>رقم</TableHead><TableHead>الاسم</TableHead><TableHead>الموبايل</TableHead>
                   <TableHead>من ← إلى</TableHead><TableHead>التاريخ</TableHead>
-                  <TableHead>المقاعد</TableHead><TableHead>الإجمالي</TableHead>
+                  <TableHead>المقاعد</TableHead><TableHead>الإجمالي</TableHead><TableHead>الدفع</TableHead>
                 </TableRow></TableHeader>
                 <TableBody>
                   {filteredBookings.length === 0 ? (
-                    <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">لا توجد حجوزات</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground py-8">لا توجد حجوزات</TableCell></TableRow>
                   ) : filteredBookings.map((b) => (
                     <TableRow key={b.id}>
                       <TableCell className="font-mono text-xs">{b.id.slice(0, 8)}</TableCell>
@@ -325,6 +328,7 @@ function AdminPanel({ onLogout, userId }: { onLogout: () => void; userId: string
                       <TableCell>{formatDateShort(b.ride_date)}</TableCell>
                       <TableCell>{b.seats}</TableCell>
                       <TableCell className="font-semibold text-primary">{formatEGP(Number(b.total))}</TableCell>
+                      <TableCell><PaymentBadge method={b.payment_method} status={b.payment_status} /></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -439,6 +443,21 @@ function DriversTab({ drivers, onChanged }: { drivers: Array<{ id: string; full_
   );
 }
 
+function PaymentBadge({ method, status }: { method?: string; status?: string }) {
+  const online = method === "online";
+  const paid = status === "paid";
+  return (
+    <span
+      className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
+        online ? "bg-primary/10 text-primary" : "bg-accent/10 text-accent-foreground"
+      }`}
+    >
+      {online ? "أونلاين" : "كاش"}
+      {paid ? " • مدفوع" : " • غير مدفوع"}
+    </span>
+  );
+}
+
 function KPI({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <Card className="p-4">
@@ -519,11 +538,11 @@ function DriverPanel({ onLogout, userId }: { onLogout: () => void; userId: strin
             <TableHeader><TableRow>
               <TableHead>الاسم</TableHead><TableHead>الموبايل</TableHead>
               <TableHead>من ← إلى</TableHead><TableHead>التاريخ</TableHead>
-              <TableHead>المقاعد</TableHead><TableHead>الإجمالي</TableHead>
+              <TableHead>المقاعد</TableHead><TableHead>الإجمالي</TableHead><TableHead>الدفع</TableHead>
             </TableRow></TableHeader>
             <TableBody>
               {sBookings.length === 0 ? (
-                <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">لا توجد حجوزات بعد</TableCell></TableRow>
+                <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">لا توجد حجوزات بعد</TableCell></TableRow>
               ) : sBookings.map((b) => (
                 <TableRow key={b.id}>
                   <TableCell>{b.passenger_name}</TableCell>
@@ -532,6 +551,7 @@ function DriverPanel({ onLogout, userId }: { onLogout: () => void; userId: strin
                   <TableCell>{formatDateShort(b.ride_date)}</TableCell>
                   <TableCell>{b.seats}</TableCell>
                   <TableCell className="font-semibold text-primary">{formatEGP(Number(b.total))}</TableCell>
+                  <TableCell><PaymentBadge method={b.payment_method} status={b.payment_status} /></TableCell>
                 </TableRow>
               ))}
             </TableBody>

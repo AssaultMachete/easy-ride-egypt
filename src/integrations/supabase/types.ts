@@ -20,6 +20,8 @@ export type Database = {
           id: string
           passenger_name: string
           passenger_phone: string
+          payment_method: string
+          payment_status: string
           ride_date: string
           ride_id: string
           seats: string
@@ -33,6 +35,8 @@ export type Database = {
           id?: string
           passenger_name: string
           passenger_phone: string
+          payment_method?: string
+          payment_status?: string
           ride_date: string
           ride_id: string
           seats: string
@@ -46,6 +50,8 @@ export type Database = {
           id?: string
           passenger_name?: string
           passenger_phone?: string
+          payment_method?: string
+          payment_status?: string
           ride_date?: string
           ride_id?: string
           seats?: string
