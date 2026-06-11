@@ -41,7 +41,7 @@ const COLORS = ["#1E40AF", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#06B6D4"
 
 interface BookingRecord {
   id: string;
-  user_id: string | null;
+  user_id?: string | null;
   ride_date: string;
   passenger_name: string;
   passenger_phone: string;
@@ -49,6 +49,8 @@ interface BookingRecord {
   seats_count: number;
   total: number;
   status: string;
+  payment_method?: string;
+  payment_status?: string;
   created_at: string;
   rides: { from_location: string; to_location: string; departure_time: string; price: number } | null;
 }
