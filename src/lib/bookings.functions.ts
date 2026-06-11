@@ -61,7 +61,7 @@ export const createBooking = createServerFn({ method: "POST" })
         user_id: userId,
         type: "booking_confirmed",
         title: "تم تأكيد حجزك",
-        body: `حجزك على رحلة ${route} بتاريخ ${data.date} (مقاعد: ${seatsStr}) تم بنجاح.`,
+        body: `حجزك على رحلة ${route} بتاريخ ${data.date} (مقاعد: ${seatsStr}) تم بنجاح. طريقة الدفع: ${payLabel}.`,
         booking_id: booking.id,
         ride_id: ride.id,
       },
