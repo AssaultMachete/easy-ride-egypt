@@ -78,7 +78,7 @@ export const createBooking = createServerFn({ method: "POST" })
           user_id: driver.user_id,
           type: "new_booking",
           title: "حجز جديد على رحلتك",
-          body: `${data.passengerName} (${data.passengerPhone}) حجز ${data.seats.length} مقعد على رحلة ${route} بتاريخ ${data.date}.`,
+          body: `${data.passengerName} (${data.passengerPhone}) حجز ${data.seats.length} مقعد على رحلة ${route} بتاريخ ${data.date}. طريقة الدفع: ${payLabel}.`,
           booking_id: booking.id,
           ride_id: ride.id,
         });
