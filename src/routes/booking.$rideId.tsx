@@ -48,6 +48,7 @@ function BookingPage() {
   const [selectedSeats, setSelectedSeats] = useState<number[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [authedUser, setAuthedUser] = useState<{ email: string } | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<"online" | "offline">("offline");
 
   useEffect(() => {
     fetchRide({ data: { id: rideId } }).then((r) => setRide(r.ride));
