@@ -102,6 +102,7 @@ function BookingPage() {
           passengerName: values.name,
           passengerPhone: values.phone,
           seats: selectedSeats,
+          paymentMethod,
         },
       });
       toast.success("تم تأكيد الحجز بنجاح!");
