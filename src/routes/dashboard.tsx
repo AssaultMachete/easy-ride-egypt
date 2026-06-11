@@ -521,11 +521,11 @@ function DriverPanel({ onLogout, userId }: { onLogout: () => void; userId: strin
             <TableHeader><TableRow>
               <TableHead>الاسم</TableHead><TableHead>الموبايل</TableHead>
               <TableHead>من ← إلى</TableHead><TableHead>التاريخ</TableHead>
-              <TableHead>المقاعد</TableHead><TableHead>الإجمالي</TableHead>
+              <TableHead>المقاعد</TableHead><TableHead>الإجمالي</TableHead><TableHead>الدفع</TableHead>
             </TableRow></TableHeader>
             <TableBody>
               {sBookings.length === 0 ? (
-                <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">لا توجد حجوزات بعد</TableCell></TableRow>
+                <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">لا توجد حجوزات بعد</TableCell></TableRow>
               ) : sBookings.map((b) => (
                 <TableRow key={b.id}>
                   <TableCell>{b.passenger_name}</TableCell>
@@ -534,6 +534,7 @@ function DriverPanel({ onLogout, userId }: { onLogout: () => void; userId: strin
                   <TableCell>{formatDateShort(b.ride_date)}</TableCell>
                   <TableCell>{b.seats}</TableCell>
                   <TableCell className="font-semibold text-primary">{formatEGP(Number(b.total))}</TableCell>
+                  <TableCell><PaymentBadge method={b.payment_method} status={b.payment_status} /></TableCell>
                 </TableRow>
               ))}
             </TableBody>
