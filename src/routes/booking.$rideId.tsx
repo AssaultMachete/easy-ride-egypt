@@ -163,9 +163,45 @@ function BookingPage() {
                     <FormMessage />
                   </FormItem>
                 )} />
+
+                <div className="space-y-2">
+                  <FormLabel>طريقة الدفع</FormLabel>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod("offline")}
+                      className={`rounded-lg border p-3 text-center transition ${
+                        paymentMethod === "offline"
+                          ? "border-accent bg-accent/10 font-bold text-accent-foreground"
+                          : "border-border hover:bg-muted"
+                      }`}
+                    >
+                      <Banknote className="h-5 w-5 mx-auto mb-1" />
+                      كاش عند الصعود
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod("online")}
+                      className={`rounded-lg border p-3 text-center transition ${
+                        paymentMethod === "online"
+                          ? "border-primary bg-primary/10 font-bold text-primary"
+                          : "border-border hover:bg-muted"
+                      }`}
+                    >
+                      <CreditCard className="h-5 w-5 mx-auto mb-1" />
+                      دفع أونلاين
+                    </button>
+                  </div>
+                  {paymentMethod === "online" && (
+                    <p className="text-xs text-muted-foreground">
+                      هيتم تأكيد الدفع أونلاين عند إتمام الحجز (محاكاة دفع).
+                    </p>
+                  )}
+                </div>
+
                 <Button type="submit" size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" disabled={submitting}>
                   {submitting ? (<><Loader2 className="h-4 w-4 animate-spin ms-2" />جاري التأكيد...</>) :
-                    (<><Ticket className="h-4 w-4 ms-2" />تأكيد الحجز</>)}
+                    (<><Ticket className="h-4 w-4 ms-2" />{paymentMethod === "online" ? `ادفع واحجز ${formatEGP(total)}` : "تأكيد الحجز"}</>)}
                 </Button>
               </form>
             </Form>
