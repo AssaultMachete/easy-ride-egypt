@@ -441,6 +441,21 @@ function DriversTab({ drivers, onChanged }: { drivers: Array<{ id: string; full_
   );
 }
 
+function PaymentBadge({ method, status }: { method?: string; status?: string }) {
+  const online = method === "online";
+  const paid = status === "paid";
+  return (
+    <span
+      className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
+        online ? "bg-primary/10 text-primary" : "bg-accent/10 text-accent-foreground"
+      }`}
+    >
+      {online ? "أونلاين" : "كاش"}
+      {paid ? " • مدفوع" : " • غير مدفوع"}
+    </span>
+  );
+}
+
 function KPI({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <Card className="p-4">
