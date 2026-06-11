@@ -165,7 +165,7 @@ function BookingPage() {
                 )} />
 
                 <div className="space-y-2">
-                  <FormLabel>طريقة الدفع</FormLabel>
+                  <p className="text-sm font-medium">طريقة الدفع</p>
                   <div className="grid grid-cols-2 gap-3">
                     <button
                       type="button"
