@@ -314,11 +314,11 @@ function AdminPanel({ onLogout, userId }: { onLogout: () => void; userId: string
                 <TableHeader><TableRow>
                   <TableHead>رقم</TableHead><TableHead>الاسم</TableHead><TableHead>الموبايل</TableHead>
                   <TableHead>من ← إلى</TableHead><TableHead>التاريخ</TableHead>
-                  <TableHead>المقاعد</TableHead><TableHead>الإجمالي</TableHead>
+                  <TableHead>المقاعد</TableHead><TableHead>الإجمالي</TableHead><TableHead>الدفع</TableHead>
                 </TableRow></TableHeader>
                 <TableBody>
                   {filteredBookings.length === 0 ? (
-                    <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">لا توجد حجوزات</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground py-8">لا توجد حجوزات</TableCell></TableRow>
                   ) : filteredBookings.map((b) => (
                     <TableRow key={b.id}>
                       <TableCell className="font-mono text-xs">{b.id.slice(0, 8)}</TableCell>
@@ -328,6 +328,7 @@ function AdminPanel({ onLogout, userId }: { onLogout: () => void; userId: string
                       <TableCell>{formatDateShort(b.ride_date)}</TableCell>
                       <TableCell>{b.seats}</TableCell>
                       <TableCell className="font-semibold text-primary">{formatEGP(Number(b.total))}</TableCell>
+                      <TableCell><PaymentBadge method={b.payment_method} status={b.payment_status} /></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
