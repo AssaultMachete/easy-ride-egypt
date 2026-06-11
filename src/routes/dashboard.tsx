@@ -124,17 +124,18 @@ function PassengerPanel({ onLogout, userId }: { onLogout: () => void; userId: st
           <Table>
             <TableHeader><TableRow>
               <TableHead>من ← إلى</TableHead><TableHead>التاريخ</TableHead>
-              <TableHead>المقاعد</TableHead><TableHead>الإجمالي</TableHead><TableHead>الحالة</TableHead>
+              <TableHead>المقاعد</TableHead><TableHead>الإجمالي</TableHead><TableHead>الدفع</TableHead><TableHead>الحالة</TableHead>
             </TableRow></TableHeader>
             <TableBody>
               {bookings.length === 0 ? (
-                <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-8">لا توجد حجوزات بعد</TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">لا توجد حجوزات بعد</TableCell></TableRow>
               ) : bookings.map((b) => (
                 <TableRow key={b.id}>
                   <TableCell>{b.rides ? `${b.rides.from_location} ← ${b.rides.to_location}` : "—"}</TableCell>
                   <TableCell>{formatDateShort(b.ride_date)}</TableCell>
                   <TableCell>{b.seats}</TableCell>
                   <TableCell className="font-semibold text-primary">{formatEGP(Number(b.total))}</TableCell>
+                  <TableCell><PaymentBadge method={b.payment_method} status={b.payment_status} /></TableCell>
                   <TableCell>{b.status}</TableCell>
                 </TableRow>
               ))}
