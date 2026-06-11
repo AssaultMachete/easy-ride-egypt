@@ -35,6 +35,8 @@ export const createBooking = createServerFn({ method: "POST" })
         seats: data.seats.sort((a, b) => a - b).join(","),
         seats_count: data.seats.length,
         total,
+        payment_method: data.paymentMethod,
+        payment_status: data.paymentMethod === "online" ? "paid" : "pending",
       })
       .select()
       .single();
