@@ -115,7 +115,7 @@ export const passengerStats = createServerFn({ method: "GET" })
     const { userId } = context;
     const { data, error } = await supabaseAdmin
       .from("bookings")
-      .select("id, passenger_name, passenger_phone, ride_date, seats, seats_count, total, status, created_at, rides(from_location, to_location, departure_time, price)")
+      .select("id, passenger_name, passenger_phone, ride_date, seats, seats_count, total, status, payment_method, payment_status, created_at, rides(from_location, to_location, departure_time, price)")
       .eq("user_id", userId)
       .order("created_at", { ascending: false });
     if (error) {
