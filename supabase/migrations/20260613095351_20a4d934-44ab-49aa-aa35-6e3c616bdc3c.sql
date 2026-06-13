@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Drivers self insert" ON public.drivers;
