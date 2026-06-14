@@ -3,6 +3,22 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
+// رقم محفظة استلام الدفع أونلاين
+export const PAYMENT_WALLET = "01092701564";
+// مهلة الدفع أونلاين قبل الإلغاء التلقائي (بالدقائق)
+const ONLINE_PAYMENT_DEADLINE_MIN = 15;
+
+// يلغي تلقائياً الحجوزات الأونلاين غير المدفوعة بعد انتهاء المهلة
+async function cancelStaleOnlineBookings() {
+  const cutoff = new Date(Date.now() - ONLINE_PAYMENT_DEADLINE_MIN * 60 * 1000).toISOString();
+  await supabaseAdmin
+    .from("bookings")
+    .update({ status: "cancelled", payment_status: "cancelled" })
+    .eq("payment_method", "online")
+    .eq("payment_status", "awaiting_payment")
+    .lt("created_at", cutoff);
+}
+
 const BookingSchema = z.object({
   rideId: z.string().uuid(),
   date: z.string().min(8).max(20),
