@@ -199,7 +199,7 @@ function BookingPage() {
                   </div>
                   {paymentMethod === "online" && (
                     <p className="text-xs text-muted-foreground">
-                      هيتم تأكيد الدفع أونلاين عند إتمام الحجز (محاكاة دفع).
+                      هتحوّل المبلغ على محفظة <strong dir="ltr">01092701564</strong> وتأكد الدفع خلال 15 دقيقة، وإلا هيتلغي الحجز تلقائياً.
                     </p>
                   )}
                 </div>
