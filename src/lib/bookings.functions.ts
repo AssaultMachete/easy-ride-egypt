@@ -160,7 +160,14 @@ export const confirmOnlinePayment = createServerFn({ method: "POST" })
     const ride = (booking as any).rides as { from_location: string; to_location: string; driver_id: string | null } | null;
     const route = ride ? `${ride.from_location} ← ${ride.to_location}` : "";
 
-    const notifs: Array<Record<string, unknown>> = [
+    const notifs: Array<{
+      user_id: string;
+      type: string;
+      title: string;
+      body: string;
+      booking_id: string;
+      ride_id: string;
+    }> = [
       {
         user_id: userId,
         type: "booking_confirmed",
