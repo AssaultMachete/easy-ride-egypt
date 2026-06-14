@@ -205,6 +205,7 @@ export const getMyBooking = createServerFn({ method: "GET" })
   .inputValidator((d: { id: string }) => d)
   .handler(async ({ data, context }) => {
     const { userId } = context;
+    await cancelStaleOnlineBookings();
     const { data: booking, error } = await supabaseAdmin
       .from("bookings")
       .select("*, rides(from_location, to_location, departure_time, arrival_time, duration_min)")
