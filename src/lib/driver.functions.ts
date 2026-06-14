@@ -144,6 +144,15 @@ export const driverCreateRide = createServerFn({ method: "POST" })
 export const driverStats = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    // إلغاء الحجوزات الأونلاين غير المدفوعة بعد انتهاء المهلة (15 دقيقة)
+    const cutoff = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+    await supabaseAdmin
+      .from("bookings")
+      .update({ status: "cancelled", payment_status: "cancelled" })
+      .eq("payment_method", "online")
+      .eq("payment_status", "awaiting_payment")
+      .lt("created_at", cutoff);
+
     const driver = await getDriverForUser(context.supabase, context.userId);
     if (!driver) return { driver: null, bookings: [], revenue: 0, passengers: 0, ridesCount: 0 };
 
@@ -162,6 +171,7 @@ export const driverStats = createServerFn({ method: "GET" })
       .from("bookings")
       .select("id, passenger_name, passenger_phone, ride_date, seats, seats_count, total, status, payment_method, payment_status, created_at, rides(from_location, to_location, departure_time, price)")
       .in("ride_id", rideIds)
+      .not("status", "in", "(pending_payment,cancelled)")
       .order("created_at", { ascending: false });
     if (bErr) throw new Error(bErr.message);
 
