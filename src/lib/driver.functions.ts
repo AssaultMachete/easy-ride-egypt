@@ -171,6 +171,7 @@ export const driverStats = createServerFn({ method: "GET" })
       .from("bookings")
       .select("id, passenger_name, passenger_phone, ride_date, seats, seats_count, total, status, payment_method, payment_status, created_at, rides(from_location, to_location, departure_time, price)")
       .in("ride_id", rideIds)
+      .not("status", "in", "(pending_payment,cancelled)")
       .order("created_at", { ascending: false });
     if (bErr) throw new Error(bErr.message);
 
