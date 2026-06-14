@@ -223,6 +223,7 @@ export const passengerStats = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { userId } = context;
+    await cancelStaleOnlineBookings();
     const { data, error } = await supabaseAdmin
       .from("bookings")
       .select("id, passenger_name, passenger_phone, ride_date, seats, seats_count, total, status, payment_method, payment_status, created_at, rides(from_location, to_location, departure_time, price)")
