@@ -154,8 +154,13 @@ function RootComponent() {
           <Outlet />
         </main>
         <footer className="border-t bg-card mt-12">
-          <div className="container mx-auto px-4 py-6 text-center text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Smart Bus — جميع الحقوق محفوظة
+          <div className="container mx-auto px-4 py-6 text-center text-sm text-muted-foreground space-y-2">
+            <p>© {new Date().getFullYear()} Smart Bus — جميع الحقوق محفوظة</p>
+            <div className="flex flex-wrap items-center justify-center gap-4 text-xs">
+              <span>📞 شكاوي: <a href="tel:01092701564" className="underline hover:text-foreground">01092701564</a></span>
+              <span>✉️ بريد: <a href="mailto:ae201055ae@gmail.com" className="underline hover:text-foreground">ae201055ae@gmail.com</a></span>
+              <span>📍 العنوان: WE Ismailia</span>
+            </div>
           </div>
         </footer>
         <Toaster position="top-center" richColors />
