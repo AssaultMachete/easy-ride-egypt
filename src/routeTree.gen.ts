@@ -15,6 +15,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as TicketBookingIdRouteImport } from './routes/ticket.$bookingId'
+import { Route as PayBookingIdRouteImport } from './routes/pay.$bookingId'
 import { Route as BookingRideIdRouteImport } from './routes/booking.$rideId'
 
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -47,6 +48,11 @@ const TicketBookingIdRoute = TicketBookingIdRouteImport.update({
   path: '/ticket/$bookingId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PayBookingIdRoute = PayBookingIdRouteImport.update({
+  id: '/pay/$bookingId',
+  path: '/pay/$bookingId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BookingRideIdRoute = BookingRideIdRouteImport.update({
   id: '/booking/$rideId',
   path: '/booking/$rideId',
@@ -60,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/welcome': typeof WelcomeRoute
   '/booking/$rideId': typeof BookingRideIdRoute
+  '/pay/$bookingId': typeof PayBookingIdRoute
   '/ticket/$bookingId': typeof TicketBookingIdRoute
 }
 export interface FileRoutesByTo {
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/welcome': typeof WelcomeRoute
   '/booking/$rideId': typeof BookingRideIdRoute
+  '/pay/$bookingId': typeof PayBookingIdRoute
   '/ticket/$bookingId': typeof TicketBookingIdRoute
 }
 export interface FileRoutesById {
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/welcome': typeof WelcomeRoute
   '/booking/$rideId': typeof BookingRideIdRoute
+  '/pay/$bookingId': typeof PayBookingIdRoute
   '/ticket/$bookingId': typeof TicketBookingIdRoute
 }
 export interface FileRouteTypes {
@@ -90,6 +99,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/welcome'
     | '/booking/$rideId'
+    | '/pay/$bookingId'
     | '/ticket/$bookingId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/welcome'
     | '/booking/$rideId'
+    | '/pay/$bookingId'
     | '/ticket/$bookingId'
   id:
     | '__root__'
@@ -108,6 +119,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/welcome'
     | '/booking/$rideId'
+    | '/pay/$bookingId'
     | '/ticket/$bookingId'
   fileRoutesById: FileRoutesById
 }
@@ -118,6 +130,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   WelcomeRoute: typeof WelcomeRoute
   BookingRideIdRoute: typeof BookingRideIdRoute
+  PayBookingIdRoute: typeof PayBookingIdRoute
   TicketBookingIdRoute: typeof TicketBookingIdRoute
 }
 
@@ -165,6 +178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TicketBookingIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pay/$bookingId': {
+      id: '/pay/$bookingId'
+      path: '/pay/$bookingId'
+      fullPath: '/pay/$bookingId'
+      preLoaderRoute: typeof PayBookingIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/booking/$rideId': {
       id: '/booking/$rideId'
       path: '/booking/$rideId'
@@ -182,8 +202,19 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   WelcomeRoute: WelcomeRoute,
   BookingRideIdRoute: BookingRideIdRoute,
+  PayBookingIdRoute: PayBookingIdRoute,
   TicketBookingIdRoute: TicketBookingIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
