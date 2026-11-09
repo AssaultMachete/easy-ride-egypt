@@ -9,7 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as DashboardRouteImport } from './routes/dashboard'
@@ -18,11 +17,6 @@ import { Route as TicketBookingIdRouteImport } from './routes/ticket.$bookingId'
 import { Route as PayBookingIdRouteImport } from './routes/pay.$bookingId'
 import { Route as BookingRideIdRouteImport } from './routes/booking.$rideId'
 
-const WelcomeRoute = WelcomeRouteImport.update({
-  id: '/welcome',
-  path: '/welcome',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
@@ -64,7 +58,6 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
-  '/welcome': typeof WelcomeRoute
   '/booking/$rideId': typeof BookingRideIdRoute
   '/pay/$bookingId': typeof PayBookingIdRoute
   '/ticket/$bookingId': typeof TicketBookingIdRoute
@@ -74,7 +67,6 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
-  '/welcome': typeof WelcomeRoute
   '/booking/$rideId': typeof BookingRideIdRoute
   '/pay/$bookingId': typeof PayBookingIdRoute
   '/ticket/$bookingId': typeof TicketBookingIdRoute
@@ -85,7 +77,6 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
-  '/welcome': typeof WelcomeRoute
   '/booking/$rideId': typeof BookingRideIdRoute
   '/pay/$bookingId': typeof PayBookingIdRoute
   '/ticket/$bookingId': typeof TicketBookingIdRoute
@@ -97,7 +88,6 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/login'
     | '/signup'
-    | '/welcome'
     | '/booking/$rideId'
     | '/pay/$bookingId'
     | '/ticket/$bookingId'
@@ -107,7 +97,6 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/login'
     | '/signup'
-    | '/welcome'
     | '/booking/$rideId'
     | '/pay/$bookingId'
     | '/ticket/$bookingId'
@@ -117,7 +106,6 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/login'
     | '/signup'
-    | '/welcome'
     | '/booking/$rideId'
     | '/pay/$bookingId'
     | '/ticket/$bookingId'
@@ -128,7 +116,6 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
-  WelcomeRoute: typeof WelcomeRoute
   BookingRideIdRoute: typeof BookingRideIdRoute
   PayBookingIdRoute: typeof PayBookingIdRoute
   TicketBookingIdRoute: typeof TicketBookingIdRoute
@@ -136,13 +123,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/welcome': {
-      id: '/welcome'
-      path: '/welcome'
-      fullPath: '/welcome'
-      preLoaderRoute: typeof WelcomeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/signup': {
       id: '/signup'
       path: '/signup'
@@ -200,7 +180,6 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
-  WelcomeRoute: WelcomeRoute,
   BookingRideIdRoute: BookingRideIdRoute,
   PayBookingIdRoute: PayBookingIdRoute,
   TicketBookingIdRoute: TicketBookingIdRoute,
