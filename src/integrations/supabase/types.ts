@@ -30,6 +30,7 @@ export type Database = {
           total: number
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -85,6 +86,7 @@ export type Database = {
           status: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bus_number?: string | null
           created_at?: string
@@ -127,6 +129,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           booking_id?: string | null
@@ -159,6 +162,7 @@ export type Database = {
           id: string
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -189,6 +193,7 @@ export type Database = {
           to_location: string
           total_seats: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           arrival_time: string
@@ -231,6 +236,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
