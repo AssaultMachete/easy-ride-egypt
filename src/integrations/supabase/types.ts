@@ -75,45 +75,60 @@ export type Database = {
         Row: {
           bus_number: string | null
           created_at: string
+          driver_license_image_path: string | null
           full_name: string
           id: string
           license_number: string | null
           line_from: string | null
           line_governorate: string | null
           line_to: string | null
+          microbus_plate_image_path: string | null
           phone: string
           photo_url: string | null
           status: string
           user_id: string | null
+          verification_review_note: string | null
+          verification_reviewed_at: string | null
+          verification_status: string
         }
         ComputedFields: never
         Insert: {
           bus_number?: string | null
           created_at?: string
+          driver_license_image_path?: string | null
           full_name: string
           id?: string
           license_number?: string | null
           line_from?: string | null
           line_governorate?: string | null
           line_to?: string | null
+          microbus_plate_image_path?: string | null
           phone: string
           photo_url?: string | null
           status?: string
           user_id?: string | null
+          verification_review_note?: string | null
+          verification_reviewed_at?: string | null
+          verification_status?: string
         }
         Update: {
           bus_number?: string | null
           created_at?: string
+          driver_license_image_path?: string | null
           full_name?: string
           id?: string
           license_number?: string | null
           line_from?: string | null
           line_governorate?: string | null
           line_to?: string | null
+          microbus_plate_image_path?: string | null
           phone?: string
           photo_url?: string | null
           status?: string
           user_id?: string | null
+          verification_review_note?: string | null
+          verification_reviewed_at?: string | null
+          verification_status?: string
         }
         Relationships: []
       }
