@@ -1,0 +1,4 @@
+- [ ] Match passenger and driver signup to the supplied form examples, including required ID images and validation.
+- [ ] Keep verification images private, add admin driver-image review, and block unapproved drivers from creating rides.
+- [ ] Make the admin route-seat chart labels readable and non-overlapping.
+- [ ] Apply the saved language choice to signup labels, validation, and image-upload guidance.

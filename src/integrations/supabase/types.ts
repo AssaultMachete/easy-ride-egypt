@@ -169,6 +169,45 @@ export type Database = {
         }
         Relationships: []
       }
+      passenger_verifications: {
+        Row: {
+          created_at: string
+          identity_image_path: string
+          national_id: string
+          user_id: string
+          verification_review_note: string | null
+          verification_reviewed_at: string | null
+          verification_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          identity_image_path: string
+          national_id: string
+          user_id: string
+          verification_review_note?: string | null
+          verification_reviewed_at?: string | null
+          verification_status?: string
+        }
+        Update: {
+          created_at?: string
+          identity_image_path?: string
+          national_id?: string
+          user_id?: string
+          verification_review_note?: string | null
+          verification_reviewed_at?: string | null
+          verification_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "passenger_verifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
